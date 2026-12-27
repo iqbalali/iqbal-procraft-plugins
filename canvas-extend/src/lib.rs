@@ -22,12 +22,12 @@ use procraft_plugin::{Plugin, commands, ui};
 
 /// Its commands, by their names, with what the menu calls them.
 const COMMANDS: [(&str, &str); 6] = [
-    ("extend.left", "Extend canvas left"),
-    ("extend.right", "Extend canvas right"),
-    ("extend.top", "Extend canvas top"),
-    ("extend.bottom", "Extend canvas bottom"),
-    ("extend.around", "Extend canvas around"),
-    ("extend.to-size", "Extend canvas to size…"),
+    ("extend-left", "Extend canvas left"),
+    ("extend-right", "Extend canvas right"),
+    ("extend-top", "Extend canvas top"),
+    ("extend-bottom", "Extend canvas bottom"),
+    ("extend-around", "Extend canvas around"),
+    ("extend-to-size", "Extend canvas to size…"),
 ];
 
 /// Its card's controls, by their keys.
@@ -89,12 +89,12 @@ impl CanvasExtend {
     /// direction, the width and height asked for "to size" (none yet: the amount grown each way).
     fn frame_for(&self, name: &str, cw: u32, ch: u32, amount: u32, size: Option<(i64, i64)>) -> Result<[i64; 4], &'static str> {
         let command = match name {
-            "extend.left" => rect::Command::Left,
-            "extend.right" => rect::Command::Right,
-            "extend.top" => rect::Command::Top,
-            "extend.bottom" => rect::Command::Bottom,
-            "extend.around" => rect::Command::Around,
-            "extend.to-size" => {
+            "extend-left" => rect::Command::Left,
+            "extend-right" => rect::Command::Right,
+            "extend-top" => rect::Command::Top,
+            "extend-bottom" => rect::Command::Bottom,
+            "extend-around" => rect::Command::Around,
+            "extend-to-size" => {
                 let (grown_w, grown_h) = rect::to_size(cw, ch, amount);
                 let (width, height) = size.unwrap_or((grown_w, grown_h));
                 rect::Command::ToSize { width, height, anchor: self.anchor() }
@@ -131,15 +131,15 @@ impl CanvasExtend {
         let amount = self.amount();
         if self.asks() {
             let (width, height) = rect::to_size(cw, ch, amount);
-            let to_size = name == "extend.to-size";
+            let to_size = name == "extend-to-size";
             self.pending = Some(Pending {
                 name: match name {
-                    "extend.left" => "extend.left",
-                    "extend.right" => "extend.right",
-                    "extend.top" => "extend.top",
-                    "extend.bottom" => "extend.bottom",
-                    "extend.to-size" => "extend.to-size",
-                    _ => "extend.around",
+                    "extend-left" => "extend-left",
+                    "extend-right" => "extend-right",
+                    "extend-top" => "extend-top",
+                    "extend-bottom" => "extend-bottom",
+                    "extend-to-size" => "extend-to-size",
+                    _ => "extend-around",
                 },
                 to_size,
                 amount,
@@ -214,7 +214,8 @@ impl Plugin for CanvasExtend {
         });
         for (name, label) in COMMANDS {
             commands::register(name, label)?;
-            ui::menu_item(name, label, name, Place::Layers)?;
+            let id = name.replace('-', "_");
+            ui::menu_item(&id, label, name, Place::Layers)?;
         }
         if self.supported == Some(false) {
             let _ = ui::notice(MOVED);
