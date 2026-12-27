@@ -1,0 +1,49 @@
+{
+  "id": "iqbalali.canvas-extend",
+  "name": "Canvas Extend",
+  "version": "0.1.0",
+  "minAppVersion": "0.0.8",
+  "api": 1,
+  "author": "Iqbal Ali",
+  "authorUrl": "https://github.com/iqbalali",
+  "repo": "iqbalali/iqbal-procraft-plugins",
+  "description": "Grow the canvas outward, the artwork anchored where you choose.",
+  "controls": [
+    {
+      "key": "amount",
+      "type": "slider",
+      "label": "Grow by (pixels)",
+      "least": 1,
+      "most": 2000,
+      "step": 1,
+      "starts": 200,
+      "unit": "px"
+    },
+    {
+      "key": "anchor",
+      "type": "slider",
+      "label": "Anchor when growing to a size",
+      "least": 0,
+      "most": 8,
+      "step": 1,
+      "starts": 0,
+      "names": [
+        "Middle",
+        "Top left",
+        "Top",
+        "Top right",
+        "Left",
+        "Right",
+        "Bottom left",
+        "Bottom",
+        "Bottom right"
+      ]
+    },
+    {
+      "key": "ask",
+      "type": "switch",
+      "label": "Ask before growing",
+      "starts": false
+    }
+  ]
+}
