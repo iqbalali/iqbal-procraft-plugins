@@ -154,8 +154,7 @@ impl CanvasExtend {
         let Some((cw, ch)) = self.artwork() else { return };
         let rows = json!([
             { "type": "text", "text": format!("Canvas now {cw} × {ch}") },
-            { "type": "buttons", "label": "Grow",
-              "buttons": ["◀", "▶", "▲", "▼", "Around", "To size…"] },
+            { "type": "buttons", "label": "Grow", "buttons": ["◀", "▶", "▲", "▼"] },
         ]);
         if let Err(e) = call("ui.show_panel", &json!({ "id": "extend", "title": "Extend canvas", "rows": rows })) {
             log(procraft_plugin::LogLevel::Warning, &format!("the panel: {e}"));
@@ -177,10 +176,10 @@ impl CanvasExtend {
     fn panel_touched(&mut self, panel: &str, key: Option<&str>, value: f64) {
         let at = value.round() as i64;
         match (panel, key) {
-            // the four directions, Around, and To size, side by side
+            // the four directions, side by side; a tap is told as the button's place, from 0
             ("extend", None) => match at {
-                1..=4 => {
-                    let name = ["extend-left", "extend-right", "extend-top", "extend-bottom"][at as usize - 1];
+                0..=3 => {
+                    let name = ["extend-left", "extend-right", "extend-top", "extend-bottom"][at as usize];
                     if let Some((cw, ch)) = self.artwork() {
                         match self.frame_for(name, cw, ch, self.amount(), None) {
                             Ok(frame) => self.grow(frame),
@@ -190,8 +189,6 @@ impl CanvasExtend {
                         }
                     }
                 }
-                5 => self.run("extend-around"),
-                6 => self.run("extend-to-size"),
                 _ => {}
             },
             ("extend-size", Some("width")) => {
