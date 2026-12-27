@@ -1,0 +1,47 @@
+name: Release
+
+# A push of a tag `v…` builds both plugins and publishes them as that release's
+# assets. Or run it by hand from the Actions tab (Actions › Release › Run workflow),
+# giving the tag to publish.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The plugins' Cargo.toml points at the SDK as ../../procraft/sdk/procraft-plugin,
+      # so the app's repository is cloned beside this one, as on your machine.
+      - name: Check out ProCraft (the SDK)
+        run: git clone --depth 1 https://github.com/bearcraft-studios/procraft "$GITHUB_WORKSPACE/../procraft"
+
+      - name: Install the WebAssembly target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+
+      - name: Pack the plugins
+        run: |
+          python3 ../procraft/tools/pack_plugin_v2.py save-folder --out dist
+          python3 ../procraft/tools/pack_plugin_v2.py canvas-extend --out dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+        run: |
+          gh release create "$TAG" dist/*.procraft-plugin \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
