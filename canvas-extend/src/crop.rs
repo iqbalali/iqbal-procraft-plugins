@@ -10,13 +10,16 @@ use procraft_plugin::app;
 use procraft_plugin::serde_json::{Value, json};
 
 /// The generated methods this plugin drives.
+/// The method as `app::method` takes it (the `app.` prefix is added there).
 const CROP: &str = "canvas.crop_canvas";
+/// The method as `app.api` lists it.
+const LISTED: &str = "app.canvas.crop_canvas";
 
 /// Whether the app's method list has them as this plugin drives them: `app.api`'s answer.
 pub fn listed(api: &Value) -> bool {
     api.get("methods")
         .and_then(Value::as_array)
-        .is_some_and(|methods| methods.iter().any(|m| m.get("name").and_then(Value::as_str) == Some(CROP)))
+        .is_some_and(|methods| methods.iter().any(|m| m.get("name").and_then(Value::as_str) == Some(LISTED)))
 }
 
 /// Crops to `frame` (`[left, top, width, height]`, canvas pixels, unturned, unresampled): the
