@@ -52,10 +52,13 @@ jobs:
       # updates. One repository's release carries one plugin file — the app takes the first
       # .procraft-plugin asset of a repository's newest release, so several in one can't do.
       - name: Publish each plugin to its own repository
-        if: ${{ secrets.RELEASE_TOKEN != '' }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::RELEASE_TOKEN isn't set: the plugins' own repositories weren't published to. Add a token with the repo scope as RELEASE_TOKEN, and run the workflow again."
+            exit 0
+          fi
           for dir in save-folder canvas-extend page-manager; do
             id=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['id'])")
             version=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['version'])")
