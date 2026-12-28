@@ -46,3 +46,33 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "$TAG" \
             --generate-notes
+
+      # Each plugin published to a repository of its own (iqbalali/procraft-<name>), a release per
+      # version of it: the repository the app takes for Install from URL, and the one it reads for
+      # updates. One repository's release carries one plugin file — the app takes the first
+      # .procraft-plugin asset of a repository's newest release, so several in one can't do.
+      - name: Publish each plugin to its own repository
+        if: ${{ secrets.RELEASE_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          for dir in save-folder canvas-extend page-manager; do
+            id=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['id'])")
+            version=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['version'])")
+            about=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['description'])")
+            repo="iqbalali/procraft-$dir"
+            file="dist/$id.procraft-plugin"
+            gh repo create "$repo" --public 2>/dev/null || true
+            # an empty repository seeded with the plugin's README, so the release has a branch to stand on
+            if [ -z "$(git ls-remote "https://x-access-token:$GH_TOKEN@github.com/$repo.git" HEAD)" ]; then
+              tmp=$(mktemp -d)
+              cp "$dir/README.md" "$tmp/"
+              git -C "$tmp" init -q -b main
+              git -C "$tmp" add .
+              git -C "$tmp" -c user.name="iqbalali" -c user.email="iqbalali@users.noreply.github.com" commit -q -m "$id's README"
+              git -C "$tmp" push -q "https://x-access-token:$GH_TOKEN@github.com/$repo.git" main
+            fi
+            gh release create "v$version" "$file" --repo "$repo" \
+              --title "v$version" --notes "$about" \
+              || gh release upload "v$version" "$file" --repo "$repo" --clobber
+          done

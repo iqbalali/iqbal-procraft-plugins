@@ -1,12 +1,12 @@
 {
   "id": "iqbalali.page-manager",
   "name": "Page Manager",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "0.0.8",
   "api": 1,
   "author": "Iqbal Ali",
   "authorUrl": "https://github.com/iqbalali",
-  "repo": "iqbalali/iqbal-procraft-plugins",
+  "repo": "iqbalali/procraft-page-manager",
   "description": "Numbers the pages of your stacks as they are made, and shows a stack's pages in a side panel.",
   "controls": [
     {
@@ -14,7 +14,9 @@
       "type": "feature",
       "label": "Number new pages",
       "description": "A new artwork saved into a stack is named 001, 002, ... one past the highest number there. Loose artworks, and ones you had named, keep their names.",
-      "hooks": ["artwork_saved"]
+      "hooks": [
+        "artwork_saved"
+      ]
     }
   ]
 }

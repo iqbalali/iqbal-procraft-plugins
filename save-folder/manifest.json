@@ -6,7 +6,7 @@
   "api": 1,
   "author": "Iqbal Ali",
   "authorUrl": "https://github.com/iqbalali",
-  "repo": "iqbalali/iqbal-procraft-plugins",
+  "repo": "iqbalali/procraft-save-folder",
   "description": "Save a copy of your artworks to a folder you choose.",
   "controls": [
     {
