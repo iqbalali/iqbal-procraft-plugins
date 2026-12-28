@@ -31,7 +31,8 @@
 //!
 //! **Stacks as folders** (the folder kept flat, the app's folder API taking one plain name): a
 //! document in a stack keeps its file under its stack's id put before its name (`<stack id> --
-//! <artwork>`), a loose one's file as it is; moved between stacks, the file is renamed with it.
+//! <artwork>`), a loose one's file as it is; moved between stacks, the file is renamed with it —
+//! at its next save, or when the gallery next opens, without a save having to come first.
 //! A file brought in that no document's yet goes into the stack its prefix tells (`gallery.move`),
 //! or loose if its prefix is no stack's (or none at all). The id is the same however the stack is
 //! renamed, so its files stay together under it.
@@ -358,6 +359,43 @@ impl SaveFolder {
         let mut notes = read.clone();
         // the stacks there are, by id (what a document's `stack` tells), for a file's prefix read
         let stacks: Vec<&str> = documents.iter().filter_map(|d| d.stack.as_deref()).collect();
+        // a document whose stack changed since its file was written (moved between stacks in the
+        // gallery, a stack gone, or noted before the stacks were told): its file renamed to
+        // follow, as its next save would, but now, without a save having to come first. Only a
+        // file there as it was left is renamed: one that changed there waits to come in.
+        let mut moved = false;
+        for entry in listing.iter() {
+            let Some(record) = notes.files.get(&entry.name) else { continue };
+            if record.video {
+                continue;
+            }
+            let Some(id) = record.artwork.as_deref() else { continue };
+            let Some(doc) = documents.iter().find(|d| d.document == id) else { continue };
+            let expected = stacks::encode(doc.stack.as_deref(), &doc.file_name);
+            if expected.eq_ignore_ascii_case(&entry.name)
+                || listing.iter().any(|e| e.name.eq_ignore_ascii_case(&expected))
+            {
+                continue;
+            }
+            match files::folder_rename(FOLDER, &entry.name, &expected) {
+                Ok(renamed) => {
+                    log(LogLevel::Info, &format!("{} renamed {} in the folder", entry.name, renamed.name));
+                    let mut record = record.clone();
+                    record.stamp = Some(Stamp::of(&renamed));
+                    record.named = Some(stacks::encode(doc.stack.as_deref(), &doc.file_name));
+                    notes.files.remove(&entry.name);
+                    notes.files.insert(renamed.name.clone(), record);
+                    moved = true;
+                }
+                Err(e) if e.code == "unreachable" => {
+                    self.unreachable(&e);
+                    break;
+                }
+                Err(e) => log(LogLevel::Warning, &format!("renaming {} in the folder: {e}", entry.name)),
+            }
+        }
+        // renamed files under the names they have now: the listing was taken before
+        let listing = if moved { self.list().unwrap_or(listing) } else { listing };
         let theirs: Vec<&FolderFile> = listing.iter().filter(|e| self.brings(&e.name)).collect();
         notes.follow_renames(&listing, &theirs);
         for entry in theirs {
