@@ -122,7 +122,8 @@ impl PageManager {
     }
 
     fn keep_ui(&self) {
-        if let Err(e) = storage::set(KEPT_UI, json!({ "size": self.size, "thumb": self.thumb, "stack": self.current }))
+        if let Err(e) =
+            storage::set(KEPT_UI, json!({ "size": self.size, "thumb": self.thumb, "stack": self.current, "shown": self.shown }))
         {
             log(LogLevel::Warning, &format!("keeping the panel's look: {e}"));
         }
@@ -250,6 +251,23 @@ impl PageManager {
         }
     }
 
+    /// The panel brought up: told shown only once the app took it.
+    fn show_panel(&mut self) {
+        match ui::WebPanel::new(PANEL, HTML, self.size[0], self.size[1]).title("Page Manager").show() {
+            Ok(()) => {
+                self.shown = true;
+                self.sent.clear();
+                self.refresh();
+            }
+            Err(e) => {
+                self.shown = false;
+                log(LogLevel::Warning, &format!("showing the panel: {e}"));
+            }
+        }
+        self.retell();
+        self.keep_ui();
+    }
+
     /// The panel shown, or taken down, as it is now the other way.
     fn toggle(&mut self) {
         if self.shown {
@@ -259,17 +277,10 @@ impl PageManager {
             self.worker = None;
             let _ = ui::close_panel();
             self.retell();
+            self.keep_ui();
             return;
         }
-        match ui::WebPanel::new(PANEL, HTML, self.size[0], self.size[1]).title("Page Manager").show() {
-            Ok(()) => {
-                self.shown = true;
-                self.sent.clear();
-                self.refresh();
-            }
-            Err(e) => log(LogLevel::Warning, &format!("showing the panel: {e}")),
-        }
-        self.retell();
+        self.show_panel();
     }
 
     /// A page the gallery doesn't list yet looked for again: numbered and put in the order once it
@@ -515,6 +526,7 @@ impl Plugin for PageManager {
             self.thumb = look.get("thumb").and_then(Value::as_u64).unwrap_or(START_THUMB as u64) as u32;
             self.thumb = self.thumb.clamp(LEAST_THUMB, MOST_THUMB);
             self.current = look.get("stack").and_then(Value::as_str).map(str::to_owned);
+            self.shown = look.get("shown").and_then(Value::as_bool).unwrap_or(false);
         } else {
             self.size = START_SIZE;
             self.thumb = START_THUMB;
@@ -536,6 +548,10 @@ impl Plugin for PageManager {
         self.sync();
         self.keep_order();
         self.keep_seen();
+        // the panel comes back as the Canvas row last left it: shown when it was shown
+        if self.shown {
+            self.show_panel();
+        }
         Ok(())
     }
 
@@ -622,6 +638,7 @@ impl Plugin for PageManager {
             self.sent.clear();
             self.worker = None;
             self.retell();
+            self.keep_ui();
         }
     }
 
