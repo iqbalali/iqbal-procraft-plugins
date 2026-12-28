@@ -10,14 +10,16 @@ Source for three ProCraft plugins:
 
 ## How releases work — what happens on a new update
 
-Everything is driven by `.github/workflows/release.yml`. To ship an update:
+One command ships an update — bumping, packing, committing, tagging and pushing together:
 
-1. Make the change; bump the plugin's `version` in its `manifest.json` (and repack:
-   `python3 ../procraft/tools/pack_plugin_v2.py <name> --out dist`, needing the rustup
-   toolchain on the PATH — the Homebrew `cargo` has no WebAssembly std).
-2. Commit to `main`, then tag and push:
-   `git tag v0.1.<next> && git push origin main v0.1.<next>`
-3. The workflow then does, on its own:
+```sh
+tools/release.sh "what changed"                  # every plugin changed since the last tag
+tools/release.sh "what changed" page-manager     # just the ones named
+```
+
+It bumps the `version` of each plugin named (patch, from its `manifest.json`), packs all three
+into `dist/`, commits with the words given, works out the next `v0.1.<n>` tag, and pushes both.
+Everything after that is the release workflow's (`.github/workflows/release.yml`), on its own:
    - packs every plugin into `dist/` (it checks out the ProCraft app's repository beside this one
      for the SDK, exactly as a working copy has it);
    - publishes this repository's release (tag, all three plugin files as assets) — this release is
