@@ -43,9 +43,9 @@ The per-plugin publishing needs a token, kept as this repository's Actions secre
    (Settings › Secrets and variables › Actions › New repository secret).
 
 Without it the workflow still publishes this repository's release and logs a warning telling you
-to add the token and run again (Actions › Release › Run workflow, giving the tag). With it, a
-release whose `v<version>` already exists is uploaded over (`--clobber`), so re-running a tag is
-safe.
+to add the token and run again (Actions › Release › Run workflow, selecting the same ref and
+giving the tag). On a rerun, existing release assets in this repository and the per-plugin
+repositories are replaced (`--clobber`).
 
 ## The plugins
 
