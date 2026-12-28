@@ -347,7 +347,12 @@ impl PageManager {
         let Some(at) = pages.iter().position(|p| p.id == id) else { return };
         let to = if up { at.checked_sub(1) } else { Some(at + 1) };
         let Some(to) = to.filter(|to| *to < pages.len()) else { return };
-        if let Err(e) = gallery::move_page(id, Some(&stack), to as i64) {
+        // (the method the wrapper doesn't say: an app whose `gallery.move` isn't there yet
+        // answers it unknown, and the page stays where it is)
+        if let Err(e) = procraft_plugin::call_as::<()>(
+            "gallery.move",
+            &json!({ "document": id, "stack": Some(stack.as_str()), "at": to as i64 }),
+        ) {
             log(LogLevel::Warning, &format!("moving the page: {e}"));
             self.say("The page couldn't be moved just now — try again in a moment.");
         }
