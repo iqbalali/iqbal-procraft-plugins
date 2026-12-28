@@ -35,6 +35,15 @@ Everything after that is the release workflow's (`.github/workflows/release.yml`
 So after an update: **bump, commit, tag, push — nothing else.** The per-plugin repositories and
 their releases follow on their own.
 
+**Publishing an existing tag again** (after adding the token, say): Actions › Release › Run
+workflow, giving the tag. A re-run finds each release already there and uploads its files over it,
+so a re-run never fails with "a release with the same name exists" and never makes a second
+release. A release without a version bump (a tag alone) is safe too: the plugins' own releases
+keep their versions, and ProCraft offers no update for what hasn't changed.
+
+**Status**: all three plugins' repositories are live and published — page-manager `v0.1.2`,
+canvas-extend `v0.1.4`, save-folder `v0.1.0`.
+
 ## One-time setup (already done once; again only if it lapses)
 
 The per-plugin publishing needs a token, kept as this repository's Actions secret:
