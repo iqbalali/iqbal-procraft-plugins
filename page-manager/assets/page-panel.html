@@ -66,11 +66,10 @@
     max-width: 88%; background: #333; color: #fff; font-size: 12px;
     padding: 8px 12px; border-radius: 8px; z-index: 6; text-align: center;
   }
-  #corner {
-    position: fixed; left: 0; bottom: 0; width: 22px; height: 22px;
-    cursor: nwse-resize; z-index: 5;
-    background: linear-gradient(135deg, transparent 50%, #b8b8b8 50%);
-    border-top-right-radius: 6px;
+  #edge {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 10px;
+    cursor: ew-resize; z-index: 5;
+    background: linear-gradient(to right, #c8c8c8, transparent);
   }
   #size {
     position: fixed; left: 8px; bottom: 28px; z-index: 5;
@@ -102,7 +101,7 @@
   <div class="name" id="bigname"></div>
 </div>
 <div id="msg" hidden></div>
-<div id="corner"></div>
+<div id="edge"></div>
 <div id="size"></div>
 <script>
 "use strict";
@@ -223,23 +222,24 @@ $("prev").addEventListener("click", () => { if (viewing > 0) view(viewing - 1); 
 $("next").addEventListener("click", () => { if (viewing < S.pages.length - 1) view(viewing + 1); });
 $("viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") closeView(); });
 
-// the panel drawn out from its corner: the plugin shows it again at the size let go of
-const corner = $("corner"), size = $("size");
+// the panel drawn out wider or narrower by its left edge: the plugin shows it again at the width
+// let go of, as tall as it may be
+const edge = $("edge"), size = $("size");
 let drag = null;
-corner.addEventListener("pointerdown", (e) => {
-  drag = { x: e.clientX, y: e.clientY, w: S ? S.w : 360, h: S ? S.h : 800 };
-  corner.setPointerCapture(e.pointerId);
+edge.addEventListener("pointerdown", (e) => {
+  drag = { x: e.clientX, w: S ? S.w : 360 };
+  edge.setPointerCapture(e.pointerId);
   size.style.display = "block";
 });
-corner.addEventListener("pointermove", (e) => {
+edge.addEventListener("pointermove", (e) => {
   if (!drag) return;
-  const w = Math.round(Math.min(2000, Math.max(40, drag.w + e.clientX - drag.x)));
-  const h = Math.round(Math.min(2000, Math.max(40, drag.h + e.clientY - drag.y)));
-  size.textContent = w + " × " + h;
-  drag.to = [w, h];
+  // the panel hangs from the right, so pulling the edge left makes it wider
+  const w = Math.round(Math.min(1200, Math.max(40, drag.w - (e.clientX - drag.x))));
+  size.textContent = w + " pt";
+  drag.to = w;
 });
-corner.addEventListener("pointerup", () => {
-  if (drag && drag.to) post({ t: "resize", w: drag.to[0], h: drag.to[1] });
+edge.addEventListener("pointerup", () => {
+  if (drag && drag.to) post({ t: "resize", w: drag.to });
   drag = null;
   size.style.display = "none";
 });

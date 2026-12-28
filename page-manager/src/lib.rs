@@ -50,7 +50,7 @@ const CHUNK: usize = 150_000;
 /// longest side in points, and its range.
 const LEAST: f32 = 40.0;
 const MOST: f32 = 2000.0;
-const START_SIZE: [f32; 2] = [360.0, 800.0];
+const START_SIZE: [f32; 2] = [360.0, MOST];
 const START_THUMB: u32 = 96;
 const LEAST_THUMB: u32 = 48;
 const MOST_THUMB: u32 = 320;
@@ -327,10 +327,10 @@ impl PageManager {
         }
     }
 
-    /// The panel told how big it is to be now: shown again at that size, where it is, its page
-    /// keeping what it was posted.
-    fn resized(&mut self, width: f32, height: f32) {
-        self.size = [width.clamp(LEAST, MOST), height.clamp(LEAST, MOST)];
+    /// The panel told how wide it is to be now: shown again at that width, as tall as it may be,
+    /// where it is, its page keeping what it was posted.
+    fn resized(&mut self, width: f32) {
+        self.size = [width.clamp(LEAST, MOST), MOST];
         self.keep_ui();
         if self.shown {
             self.sent.clear();
@@ -445,11 +445,8 @@ impl PageManager {
                 self.refresh();
             }
             Some("resize") => {
-                let (Some(w), Some(h)) = (data.get("w").and_then(Value::as_f64), data.get("h").and_then(Value::as_f64))
-                else {
-                    return;
-                };
-                self.resized(w as f32, h as f32);
+                let Some(w) = data.get("w").and_then(Value::as_f64) else { return };
+                self.resized(w as f32);
             }
             Some("thumbsize") => {
                 let Some(v) = data.get("v").and_then(Value::as_f64) else { return };
@@ -493,10 +490,8 @@ impl Plugin for PageManager {
                     .and_then(Value::as_f64)
                     .unwrap_or(0.0) as f32
             };
-            self.size = [point(0).clamp(LEAST, MOST), point(1).clamp(LEAST, MOST)];
-            if self.size == [0.0, 0.0] {
-                self.size = START_SIZE;
-            }
+            // the panel is as tall as it may be: only its width is the person's to change
+            self.size = [point(0).clamp(LEAST, MOST), MOST];
             self.thumb = look.get("thumb").and_then(Value::as_u64).unwrap_or(START_THUMB as u64) as u32;
             self.thumb = self.thumb.clamp(LEAST_THUMB, MOST_THUMB);
             self.current = look.get("stack").and_then(Value::as_str).map(str::to_owned);

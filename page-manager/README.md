@@ -11,8 +11,8 @@ numbered as they are made, and a side panel that shows a stack's pages.
   and shows a stack as a gallery of thumbnails: tap to pick one, tap again to see it on its own,
   and move it up and down with the buttons under the grid. The panel's order is the plugin's own —
   moving a page changes the panel, and nothing else: no file is renamed, and the gallery's own
-  order is left where it is. Drag the panel's corner to make it bigger or smaller, and the slider
-  to size the thumbnails; both are kept.
+  order is left where it is. Drag the panel's left edge to make it wider or narrower — it is always
+  as tall as it can be — and the slider to size the thumbnails; both are kept.
 
 Pages taken away, and ones moved into or out of a stack by hand, are followed the next time the
 gallery is read.
