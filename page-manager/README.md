@@ -9,13 +9,13 @@ numbered as they are made, and a side panel that shows a stack's pages.
   again.
 - **Page panel** — Actions › Canvas tab › *Page panel*. The panel opens at the right of the screen
   and shows a stack as a gallery of thumbnails: tap to pick one, tap again to see it on its own,
-  and move it up and down with the buttons under the grid. The panel's order is the plugin's own —
-  moving a page changes the panel, and nothing else: no file is renamed, and the gallery's own
-  order is left where it is. Drag the panel's left edge to make it wider or narrower — it is always
+  and move it up and down with the buttons under the grid. A move in the panel is a move in the
+  gallery itself — the gallery's order is the panel's, and a page moved in the gallery shows here
+  the next time it is read. Drag the panel's left edge to make it wider or narrower — it is always
   as tall as it can be — and the slider to size the thumbnails; both are kept.
 
 Pages taken away, and ones moved into or out of a stack by hand, are followed the next time the
-gallery is read.
+gallery is read: the panel shows the pages the gallery has, in the order the gallery has them.
 
 ## Building
 

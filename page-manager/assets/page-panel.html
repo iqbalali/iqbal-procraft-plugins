@@ -90,7 +90,6 @@
 </header>
 <main><div id="grid"></div><div class="empty" id="empty" hidden>No stacks yet — make one in the gallery, or save an artwork into one.</div></main>
 <footer>
-  <button id="add" title="New page">+</button>
   <button id="up" title="Move the picked page up">&#9650;</button>
   <button id="down" title="Move the picked page down">&#9660;</button>
   <button id="view" title="See the picked page on its own">View</button>
@@ -188,9 +187,6 @@ function render() {
 
 function buttons(pages) {
   const at = pages.findIndex((p) => p.id === sel);
-  const add = $("add");
-  add.disabled = !S.can_add;
-  add.title = S.dims ? "New page (" + S.dims[0] + " × " + S.dims[1] + ")" : "New page";
   $("up").disabled = at <= 0;
   $("down").disabled = at < 0 || at >= pages.length - 1;
   $("view").disabled = at < 0;
@@ -216,7 +212,6 @@ function view(at) {
 function closeView() { viewing = -1; $("viewer").classList.remove("on"); }
 
 $("stacks").addEventListener("change", (e) => post({ t: "stack", id: e.target.value }));
-$("add").addEventListener("click", () => post({ t: "add" }));
 $("hide").addEventListener("click", () => post({ t: "hide" }));
 $("up").addEventListener("click", () => sel && post({ t: "move", id: sel, up: true }));
 $("down").addEventListener("click", () => sel && post({ t: "move", id: sel, up: false }));

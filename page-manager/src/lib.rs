@@ -7,20 +7,20 @@
 //!   past the highest number the stack's pages have — instead of Untitled — while it is still
 //!   open, so the name is one undo-able step and its file follows. A page the person named, a page
 //!   out in the gallery on its own, and every save after the first are left as they are. Nothing
-//!   is ever renamed again: the panel's order is the plugin's own, kept in its storage, and the
-//!   gallery's own order is left where it is.
+//!   is ever renamed again.
 //! - **The page panel** (Page panel, in the Actions panel's Canvas tab): a panel of the plugin's
 //!   own page, shown where the app shows its panels, at the right of the screen. It shows a
 //!   stack's pages as a gallery of thumbnails — each page's picture, as the app's own gallery
 //!   shows it, got by having the page's package written into the plugin's own folder, unpacked,
 //!   and its preview PNG read out (`QuickLook/Thumbnail.png`), kept by page and revision. A page
-//!   picked is moved up and down with the buttons under the grid: the panel's order changes, and
-//!   with it nothing else. The panel is drawn out wider and taller from its corner, and the
-//!   thumbnails made bigger and smaller with the slider; both kept.
+//!   picked is moved up and down with the buttons under the grid: the move is made in the gallery
+//!   itself (`gallery.move`), so the gallery's order is the panel's, and a page moved in the
+//!   gallery shows here the next time it is read. The panel is drawn out wider and taller from its
+//!   corner, and the thumbnails made bigger and smaller with the slider; both kept.
 //!
-//! Pages taken away, and ones moved into or out of a stack by hand, are followed the next time
-//! the gallery is read: the plugin's order holds the pages the gallery has, in the order the
-//! panel last had them.
+//! The gallery's order is the one order: the panel takes it whole at every read (`sync`), and a
+//! move made in the panel is asked of the gallery, then read back. Nothing of the order is kept in
+//! the plugin's storage.
 
 mod order;
 mod thumbs;
@@ -28,7 +28,7 @@ mod thumbs;
 use order::{AsListed, Order};
 use procraft_plugin::serde_json::{self, Value, json};
 use procraft_plugin::{
-    LogLevel, Plugin, Result, app, base64, call_as, commands, document, events, files, gallery, storage, timers, ui,
+    LogLevel, Plugin, Result, app, base64, commands, events, gallery, storage, timers, ui,
 };
 use serde::de::DeserializeOwned;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -54,12 +54,7 @@ const START_SIZE: [f32; 2] = [360.0, MOST];
 const START_THUMB: u32 = 96;
 const LEAST_THUMB: u32 = 48;
 const MOST_THUMB: u32 = 320;
-/// The page a new one is made from: a package of its own in the plugin's folder, and what is
-/// kept of it and of the page last seen, by key.
-const TEMPLATE: &str = "template.procraft";
-const KEPT_PAGE: &str = "page";
 /// What is kept in storage, by key.
-const KEPT_ORDER: &str = "order";
 const KEPT_SEEN: &str = "seen";
 const KEPT_UI: &str = "ui";
 
@@ -69,7 +64,7 @@ struct PageManager {
     on_number: bool,
     /// Whether this app answers `app.canvas.set_name` (asked once as it starts).
     set_name_ok: bool,
-    /// The order of every stack's pages, as the panel shows them.
+    /// The order of every stack's pages, as the gallery has them and the panel shows them.
     order: Order,
     /// Every page the gallery has had, so a new page's first save is known from a later save.
     seen: BTreeSet<String>,
@@ -89,10 +84,6 @@ struct PageManager {
     /// its own, so the panel's thumbnails and this can wait side by side.
     retry: Option<(String, u32)>,
     retry_timer: Option<u64>,
-    /// The size of the page last opened, and of the page template a new page is made from
-    /// (`[width, height]`, canvas pixels).
-    last: Option<[u32; 2]>,
-    template: Option<[u32; 2]>,
 }
 
 fn log(level: LogLevel, text: &str) {
@@ -106,12 +97,6 @@ impl PageManager {
 
     fn kept<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
         storage::get(key).ok().flatten().and_then(|v| serde_json::from_value(v).ok())
-    }
-
-    fn keep_order(&self) {
-        if let Err(e) = storage::set(KEPT_ORDER, self.order.to_json()) {
-            log(LogLevel::Warning, &format!("keeping the order: {e}"));
-        }
     }
 
     fn keep_seen(&self) {
@@ -129,13 +114,7 @@ impl PageManager {
         }
     }
 
-    fn keep_page(&self) {
-        if let Err(e) = storage::set(KEPT_PAGE, json!({ "last": self.last, "template": self.template })) {
-            log(LogLevel::Warning, &format!("keeping the page's size: {e}"));
-        }
-    }
-
-    /// Whether this app answers `app.canvas.set_name`: asked once, of what `app.api` lists.
+    /// Whether this app answers: asked once, of what `app.api` lists.
     fn probe_set_name(&mut self) {
         self.set_name_ok = app::api().ok().is_some_and(|api| {
             api.get("methods").and_then(Value::as_array).is_some_and(|methods| {
@@ -147,8 +126,8 @@ impl PageManager {
         }
     }
 
-    /// The gallery read, its pages made so here: names followed, pages gone taken off, ones come
-    /// in or moved by hand put where they are now. Whether anything changed.
+    /// The gallery read, its pages made so here: the order taken whole, names followed, pages gone
+    /// taken off, ones come in or moved by hand as the gallery has them. Whether anything changed.
     fn sync(&mut self) -> bool {
         let Ok(documents) = gallery::list() else { return false };
         let listed: Vec<AsListed<'_>> = documents
@@ -168,7 +147,6 @@ impl PageManager {
     /// what to show, and the thumbnails it hasn't got queued, one a tick.
     fn refresh(&mut self) {
         if self.sync() {
-            self.keep_order();
             self.keep_seen();
         }
         if !self.shown {
@@ -207,8 +185,6 @@ impl PageManager {
             "thumb": self.thumb,
             "w": self.size[0],
             "h": self.size[1],
-            "dims": self.template.or(self.last),
-            "can_add": self.template.is_some() && !pages.is_empty(),
         });
         if let Err(e) = ui::web_post(PANEL, &payload) {
             log(LogLevel::Warning, &format!("telling the panel: {e}"));
@@ -306,7 +282,7 @@ impl PageManager {
                 .map(|d| AsListed { id: d.document.as_str(), stack: d.stack.as_deref(), name: d.name.as_str() })
                 .collect();
             if self.order.sync(&listed) {
-                self.keep_order();
+                // the gallery's order taken whole; nothing to keep, the next read says the same
             }
             if doc.name == UNTITLED && !self.order.numbered(stack, id) && self.set_name_ok {
                 let next = self.order.next_number(stack);
@@ -315,10 +291,10 @@ impl PageManager {
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }
             }
-            if self.order.attach(stack, id, &named) || self.order.renamed(id, &named) {
-                self.keep_order();
-            }
-        }
+            // the gallery lists it soon enough; the panel's own list is told now, so its
+            // numbering knows the page and its name before then
+            self.order.attach(stack, id, &named);
+            self.order.renamed(id, &named);}
         true
     }
 
@@ -362,80 +338,20 @@ impl PageManager {
         }
     }
 
-    /// A new page made, in the stack the panel shows: the page template brought in
-    /// (`gallery.import`), named one past the stack's highest number, at the end of the panel's
-    /// order.
-    fn add_page(&mut self) {
-        let Some(stack) = self.current.clone() else {
-            self.say("Pick a stack in the panel first.");
-            return;
-        };
-        if self.template.is_none() {
-            self.say(
-                "No page template yet: make a blank artwork at the size you want, open it, and
-                choose Actions › Canvas › Set page template.",
-            );
-            return;
-        };
-        let pages: Vec<order::Page> = self.order.stack(&stack).unwrap_or(&[]).to_vec();
-        let Some(beside) = pages.last().map(|p| p.id.clone()) else {
-            self.say("This stack has no pages yet — add one to it in the gallery first.");
-            return;
-        };
-        let next = self.order.next_number(&stack);
-        match call_as::<gallery::Document>(
-            "gallery.import",
-            &json!({ "path": TEMPLATE, "beside": beside, "name": next }),
-        ) {
-            Ok(doc) => {
-                self.seen.insert(doc.document.clone());
-                self.revisions.insert(doc.document.clone(), doc.revision.clone());
-                if self.order.attach(&stack, &doc.document, &doc.name) {
-                    self.keep_order();
-                }
-                self.keep_seen();
-                self.refresh();
-            }
-            Err(e) => {
-                log(LogLevel::Warning, &format!("a new page: {e}"));
-                self.say(if e.code == "not_found" {
-                    "The page template is gone — choose Set page template again."
-                } else {
-                    "The new page couldn't be made just now — try again in a moment."
-                });
-            }
+    /// The page `id` of the stack the panel shows moved up or down: asked of the gallery
+    /// (`gallery.move`), which keeps the order as its own drag does, then read back. A move the
+    /// gallery refuses (the page gone, say) is said, and the panel goes back to what is there.
+    fn moved(&mut self, id: &str, up: bool) {
+        let Some(stack) = self.current.clone() else { return };
+        let Some(pages) = self.order.stack(&stack) else { return };
+        let Some(at) = pages.iter().position(|p| p.id == id) else { return };
+        let to = if up { at.checked_sub(1) } else { Some(at + 1) };
+        let Some(to) = to.filter(|to| *to < pages.len()) else { return };
+        if let Err(e) = gallery::move_page(id, Some(&stack), to as i64) {
+            log(LogLevel::Warning, &format!("moving the page: {e}"));
+            self.say("The page couldn't be moved just now — try again in a moment.");
         }
-    }
-
-    /// The page open kept as the template new pages are made from: its package in the plugin's
-    /// own folder, its size with it.
-    fn set_template(&mut self) {
-        let said = match document::info() {
-            Ok(info) if info.open => match document::export(None, &files::Place::Own(TEMPLATE.to_owned())) {
-                Ok(_) => {
-                    self.template = Some([info.width, info.height]);
-                    self.last = Some([info.width, info.height]);
-                    self.keep_page();
-                    self.refresh();
-                    Some(format!("Page template set: {} × {}.", info.width, info.height))
-                }
-                Err(e) => {
-                    log(LogLevel::Warning, &format!("keeping the page template: {e}"));
-                    Some("The page template couldn't be kept just now — save the artwork and try again.".to_owned())
-                }
-            },
-            Ok(_) => Some("Open the blank artwork to keep as the page template first.".to_owned()),
-            Err(e) => {
-                log(LogLevel::Warning, &format!("finding the artwork open: {e}"));
-                None
-            }
-        };
-        if let Some(text) = said {
-            let _ = ui::notice(&text);
-            if self.shown {
-                let _ = ui::web_post(PANEL, &json!({ "t": "msg", "text": text }));
-            }
-        }
+        self.refresh();
     }
 
     /// What is said, on the panel's page and as the app's own notice.
@@ -450,15 +366,10 @@ impl PageManager {
     fn posted(&mut self, data: &Value) {
         let text = |key: &str| data.get(key).and_then(Value::as_str);
         match data.get("t").and_then(Value::as_str) {
-            Some("add") => self.add_page(),
             Some("move") => {
                 let Some(id) = text("id") else { return };
                 let up = data.get("up").and_then(Value::as_bool).unwrap_or(true);
-                let stack = self.current.clone();
-                if stack.as_deref().is_some_and(|stack| self.order.moved(stack, id, up)) {
-                    self.keep_order();
-                }
-                self.refresh();
+                self.moved(id, up);
             }
             Some("stack") => {
                 self.current = text("id").map(str::to_owned);
@@ -497,19 +408,9 @@ impl PageManager {
     }
 }
 
-/// A size kept as `[width, height]`, read leniently.
-fn dims_of(value: &Value) -> Option<[u32; 2]> {
-    let dims = value.as_array()?;
-    let point = |at: usize| dims.get(at).and_then(Value::as_u64).map(|v| u32::try_from(v).unwrap_or(0));
-    Some([point(0)?, point(1)?])
-}
-
 impl Plugin for PageManager {
     fn start(&mut self) -> Result<()> {
         self.on_number = self.on(NUMBER_NEW);
-        if let Some(value) = storage::get(KEPT_ORDER).ok().flatten() {
-            self.order = Order::read(&value);
-        }
         if let Some(seen) = self.kept::<Vec<String>>(KEPT_SEEN) {
             self.seen = seen.into_iter().collect();
         }
@@ -531,22 +432,15 @@ impl Plugin for PageManager {
             self.size = START_SIZE;
             self.thumb = START_THUMB;
         }
-        if let Some(page) = self.kept::<Value>(KEPT_PAGE) {
-            self.last = page.get("last").and_then(dims_of);
-            self.template = page.get("template").and_then(dims_of);
-        }
         self.probe_set_name();
         commands::register("panel", "Page panel")?;
-        commands::register("template", "Set page template")?;
         ui::menu_item("panel", "Show page panel", "panel", ui::Place::Canvas)?;
-        ui::menu_item("template", "Set page template", "template", ui::Place::Canvas)?;
-        let mut told = vec![events::GALLERY_OPEN, events::DOCUMENT_OPEN];
+        let mut told = vec![events::GALLERY_OPEN];
         if self.on_number {
             told.push(events::DOCUMENT_SAVE);
         }
         events::subscribe(&told)?;
         self.sync();
-        self.keep_order();
         self.keep_seen();
         // the panel comes back as the Canvas row last left it: shown when it was shown
         if self.shown {
@@ -556,32 +450,14 @@ impl Plugin for PageManager {
     }
 
     fn command(&mut self, name: &str, _args: Value) {
-        match name {
-            "panel" => self.toggle(),
-            "template" => self.set_template(),
-            _ => {}
+        if name == "panel" {
+            self.toggle();
         }
     }
 
     fn event(&mut self, event: &str, fields: Value) {
         match event {
-            // the page last opened, for the panel's new-page button to say
-            events::DOCUMENT_OPEN => {
-                if let (Some(w), Some(h)) =
-                    (fields.get("width").and_then(Value::as_u64), fields.get("height").and_then(Value::as_u64))
-                {
-                    self.last = Some([u32::try_from(w).unwrap_or(0), u32::try_from(h).unwrap_or(0)]);
-                    self.keep_page();
-                }
-            }
             events::DOCUMENT_SAVE => {
-                // its size, while it is open to ask
-                if let Ok(info) = document::info()
-                    && info.open
-                {
-                    self.last = Some([info.width, info.height]);
-                    self.keep_page();
-                }
                 if let Some(id) = fields.get("document").and_then(Value::as_str)
                     && self.on_number
                     && !self.seen.contains(id)
@@ -597,7 +473,6 @@ impl Plugin for PageManager {
             }
             events::GALLERY_OPEN => {
                 if self.sync() {
-                    self.keep_order();
                     self.keep_seen();
                 }
                 self.refresh();
