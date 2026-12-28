@@ -42,10 +42,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
         run: |
-          gh release create "$TAG" dist/*.procraft-plugin \
-            --target "$GITHUB_SHA" \
-            --title "$TAG" \
-            --generate-notes
+          # a tag run again (to publish to the plugins' repositories after the token was added, say)
+          # finds its release there: the files go over it, nothing else
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.procraft-plugin --clobber
+          else
+            gh release create "$TAG" dist/*.procraft-plugin \
+              --target "$GITHUB_SHA" \
+              --title "$TAG" \
+              --generate-notes
+          fi
 
       # Each plugin published to a repository of its own (iqbalali/procraft-<name>), a release per
       # version of it: the repository the app takes for Install from URL, and the one it reads for
@@ -75,7 +81,10 @@ jobs:
               git -C "$tmp" -c user.name="iqbalali" -c user.email="iqbalali@users.noreply.github.com" commit -q -m "$id's README"
               git -C "$tmp" push -q "https://x-access-token:$GH_TOKEN@github.com/$repo.git" main
             fi
-            gh release create "v$version" "$file" --repo "$repo" \
-              --title "v$version" --notes "$about" \
-              || gh release upload "v$version" "$file" --repo "$repo" --clobber
+            if gh release view "v$version" --repo "$repo" >/dev/null 2>&1; then
+              gh release upload "v$version" "$file" --repo "$repo" --clobber
+            else
+              gh release create "v$version" "$file" --repo "$repo" \
+                --title "v$version" --notes "$about"
+            fi
           done
