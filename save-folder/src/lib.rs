@@ -395,9 +395,13 @@ impl SaveFolder {
                             let at = documents.iter().filter(|d| d.stack.as_deref() == Some(stack)).count() as i64;
                             args["name"] = json!(name);
                             procraft_plugin::call_as::<Document>("gallery.import", &args).and_then(|new| {
-                                gallery::move_page(&new.document, Some(stack), at)
-                                    .map(|_| new)
-                                    .inspect_err(|e| log(LogLevel::Warning, &format!("into the stack: {e}")))
+                                // (an app whose `gallery.move` isn't there yet: it stays loose)
+                                procraft_plugin::call_as::<()>(
+                                    "gallery.move",
+                                    &json!({ "document": new.document, "stack": stack, "at": at }),
+                                )
+                                .map(|_| new)
+                                .inspect_err(|e| log(LogLevel::Warning, &format!("into the stack: {e}")))
                             })
                         }
                         None => gallery::import(&from, Placing::New, None),
