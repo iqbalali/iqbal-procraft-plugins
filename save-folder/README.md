@@ -11,6 +11,16 @@ mirror, not a relocation.
 - **Bring in changes from the folder** (off as installed — careful: newer files in the folder
   replace the ones in your gallery; changed on both sides, both are kept as copies).
 
+## Stacks
+
+The app's folder API keeps to one flat folder, so a stack is told by its id put before the
+artwork's name: an artwork in a stack is written as `<stack id> -- <artwork>.procraft`, a loose
+one as `<artwork>.procraft`. Moving an artwork between stacks (or out of one) renames its file
+with it, and a stack's files stay grouped under its prefix when the folder is sorted — the id is
+the same however the stack is renamed. A file brought in that no document's yet goes into the
+stack its prefix tells, named the artwork's name the rest of the file is, or stays loose when its
+prefix is no stack's. On an app too old for that naming, it comes in as it came.
+
 Nothing in the folder is ever deleted.
 
 ## Install

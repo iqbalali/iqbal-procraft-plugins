@@ -28,12 +28,20 @@
 //! read is noted with the folder (`files.note`), read leniently and written whole; the app drops
 //! the notes when another folder is chosen. A folder that can't be reached is told once, until it
 //! can be again.
+//!
+//! **Stacks as folders** (the folder kept flat, the app's folder API taking one plain name): a
+//! document in a stack keeps its file under its stack's id put before its name (`<stack id> --
+//! <artwork>`), a loose one's file as it is; moved between stacks, the file is renamed with it.
+//! A file brought in that no document's yet goes into the stack its prefix tells (`gallery.move`),
+//! or loose if its prefix is no stack's (or none at all). The id is the same however the stack is
+//! renamed, so its files stay together under it.
 
 mod notes;
+mod stacks;
 
 use procraft_plugin::files::{FolderFile, Place};
 use procraft_plugin::gallery::{self, Document, Placing};
-use procraft_plugin::serde_json::{Map, Value};
+use procraft_plugin::serde_json::{Map, Value, json};
 use procraft_plugin::{Error, LogLevel, Plugin, events, files, timers, ui};
 
 use notes::{Notes, Plan, Record, Stamp};
@@ -236,7 +244,9 @@ impl SaveFolder {
         let Some(listing) = self.list() else { return Outcome::Failed };
         let read = self.notes();
         let mut notes = read.clone();
-        let base = document.file_name.clone();
+        // its stack before its name (the folder kept flat, a stack told by its id): the file
+        // renamed with it into or out of a stack, as with a rename of its own
+        let base = stacks::encode(document.stack.as_deref(), &document.file_name);
         let (file, named) = match notes.file_for(&listing, id, &base, &document.extension, &document.revision) {
             Plan::Nothing => {
                 if notes != read {
@@ -346,6 +356,8 @@ impl SaveFolder {
         };
         let read = self.notes();
         let mut notes = read.clone();
+        // the stacks there are, by id (what a document's `stack` tells), for a file's prefix read
+        let stacks: Vec<&str> = documents.iter().filter_map(|d| d.stack.as_deref()).collect();
         let theirs: Vec<&FolderFile> = listing.iter().filter(|e| self.brings(&e.name)).collect();
         notes.follow_renames(&listing, &theirs);
         for entry in theirs {
@@ -368,11 +380,30 @@ impl SaveFolder {
                 // opened or changed as the file was read (a big one takes a while), both are kept
                 (Some(old), true) => match gallery::import(&from, Placing::Replace(&old.document), None) {
                     Err(e) if e.code == "busy" => beside(old),
-                    made => made.map(|new| brought_record(entry, &new)),
+                    made => made.map(|new| brought_record(entry, &new, old.stack.as_deref())),
                 },
                 (Some(old), false) => beside(old),
-                // one the gallery doesn't have
-                (None, _) => gallery::import(&from, Placing::New, None).map(|new| brought_record(entry, &new)),
+                // one the gallery doesn't have: into the stack its prefix tells (at its end,
+                // named the artwork's name, not its file's — the host reads `name` where the
+                // wrapper doesn't say it), or loose, named as it came
+                (None, _) => {
+                    let (stack, name) = stacks::decode(&entry.name, &stacks);
+                    let name = name.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(name);
+                    let mut args = from.to_json();
+                    let brought = match stack {
+                        Some(stack) => {
+                            let at = documents.iter().filter(|d| d.stack.as_deref() == Some(stack)).count() as i64;
+                            args["name"] = json!(name);
+                            procraft_plugin::call_as::<Document>("gallery.import", &args).and_then(|new| {
+                                gallery::move_page(&new.document, Some(stack), at)
+                                    .map(|_| new)
+                                    .inspect_err(|e| log(LogLevel::Warning, &format!("into the stack: {e}")))
+                            })
+                        }
+                        None => gallery::import(&from, Placing::New, None),
+                    };
+                    brought.map(|new| brought_record(entry, &new, stack))
+                }
             };
             match made {
                 Ok(record) => {
@@ -397,14 +428,14 @@ impl SaveFolder {
     }
 }
 
-/// What is noted of the folder's file `entry` once it came in as document `new`: the two the same
-/// as they are now.
-fn brought_record(entry: &FolderFile, new: &Document) -> Record {
+/// What is noted of the folder's file `entry` once it came in as document `new` (in `stack`, its
+/// id, if it went into one): the two the same as they are now.
+fn brought_record(entry: &FolderFile, new: &Document, stack: Option<&str>) -> Record {
     Record {
         stamp: Some(Stamp::of(entry)),
         artwork: Some(new.document.clone()),
         revision: Some(new.revision.clone()),
-        named: Some(new.file_name.clone()),
+        named: Some(stacks::encode(stack, &new.file_name)),
         video: false,
     }
 }

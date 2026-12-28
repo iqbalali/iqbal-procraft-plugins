@@ -297,6 +297,28 @@ mod tests {
     }
 
     #[test]
+    fn a_document_moved_between_stacks_has_its_file_renamed_with_it() {
+        let listing = [file("a3f9 -- Cat.procraft", 10, 5)];
+        let start = || Notes { files: [mine("a3f9 -- Cat.procraft", (10, 5), "4", "a3f9 -- Cat")].into_iter().collect() };
+        // into another stack: the file renamed under the other's id
+        let mut n = start();
+        assert_eq!(
+            n.file_for(&listing, "a1", "b7e2 -- Cat", "procraft", "4"),
+            Plan::Rename {
+                from: "a3f9 -- Cat.procraft".into(),
+                to: "b7e2 -- Cat.procraft".into(),
+                was: "a3f9 -- Cat".into()
+            }
+        );
+        // out of its stack: back to its name as it is
+        let mut n = start();
+        assert_eq!(
+            n.file_for(&listing, "a1", "Cat", "procraft", "4"),
+            Plan::Rename { from: "a3f9 -- Cat.procraft".into(), to: "Cat.procraft".into(), was: "a3f9 -- Cat".into() }
+        );
+    }
+
+    #[test]
     fn a_file_renamed_there_as_it_was_is_followed_only_when_it_is_sure() {
         let (old, _) = mine("Cat.procraft", (10, 5), "4", "Cat");
         let start = || Notes { files: [mine(&old, (10, 5), "4", "Cat")].into_iter().collect() };
