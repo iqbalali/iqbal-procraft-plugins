@@ -242,6 +242,14 @@ impl PageManager {
         }
     }
 
+    /// The row in the Canvas tab told what a tap does now: Show, or Hide.
+    fn retell(&self) {
+        let label = if self.shown { "Hide page panel" } else { "Show page panel" };
+        if let Err(e) = ui::menu_item("panel", label, "panel", ui::Place::Canvas) {
+            log(LogLevel::Warning, &format!("saying the row's words: {e}"));
+        }
+    }
+
     /// The panel shown, or taken down, as it is now the other way.
     fn toggle(&mut self) {
         if self.shown {
@@ -250,6 +258,7 @@ impl PageManager {
             self.sent.clear();
             self.worker = None;
             let _ = ui::close_panel();
+            self.retell();
             return;
         }
         match ui::WebPanel::new(PANEL, HTML, self.size[0], self.size[1]).title("Page Manager").show() {
@@ -260,6 +269,7 @@ impl PageManager {
             }
             Err(e) => log(LogLevel::Warning, &format!("showing the panel: {e}")),
         }
+        self.retell();
     }
 
     /// A page the gallery doesn't list yet looked for again: numbered and put in the order once it
@@ -453,6 +463,16 @@ impl PageManager {
                 self.thumb = (v as u32).clamp(LEAST_THUMB, MOST_THUMB);
                 self.keep_ui();
             }
+            Some("hide") => {
+                if self.shown {
+                    self.shown = false;
+                    self.queue.clear();
+                    self.sent.clear();
+                    self.worker = None;
+                    let _ = ui::close_panel();
+                    self.retell();
+                }
+            }
             Some("refresh") => self.refresh(),
             Some("want") => {
                 let Some(id) = text("id") else { return };
@@ -506,7 +526,7 @@ impl Plugin for PageManager {
         self.probe_set_name();
         commands::register("panel", "Page panel")?;
         commands::register("template", "Set page template")?;
-        ui::menu_item("panel", "Page panel", "panel", ui::Place::Canvas)?;
+        ui::menu_item("panel", "Show page panel", "panel", ui::Place::Canvas)?;
         ui::menu_item("template", "Set page template", "template", ui::Place::Canvas)?;
         let mut told = vec![events::GALLERY_OPEN, events::DOCUMENT_OPEN];
         if self.on_number {
@@ -601,6 +621,7 @@ impl Plugin for PageManager {
             self.queue.clear();
             self.sent.clear();
             self.worker = None;
+            self.retell();
         }
     }
 
