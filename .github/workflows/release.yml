@@ -24,7 +24,7 @@ jobs:
       # The plugins' Cargo.toml points at the SDK as ../../procraft/sdk/procraft-plugin,
       # so the app's repository is cloned beside this one, as on your machine.
       - name: Check out ProCraft (the SDK)
-        run: git clone --depth 1 https://github.com/bearcraft-studios/procraft "$GITHUB_WORKSPACE/../procraft"
+        run: git clone --depth 1 https://github.com/iqbalali/procraft "$GITHUB_WORKSPACE/../procraft"
 
       - name: Install the WebAssembly target
         run: |
