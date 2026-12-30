@@ -6,7 +6,7 @@ Source for four ProCraft plugins:
 |---|---|
 | Page Manager | `https://github.com/iqbalali/procraft-page-manager` |
 | Canvas Extend | `https://github.com/iqbalali/procraft-canvas-extend` |
-| Save Folder | `https://github.com/iqbalali/procraft-save-folder` |
+| Sync Files | `https://github.com/iqbalali/procraft-sync-files` |
 | Comic Work | `https://github.com/iqbalali/procraft-comic-work` |
 
 ## How releases work — what happens on a new update
@@ -65,7 +65,8 @@ safe.
   where it is.
 - **Canvas Extend** (`canvas-extend/`) — grows or shrinks the canvas on each side, from a panel of
   arrows.
-- **Save Folder** (`save-folder/`) — a copy of every artwork and export kept in a folder you pick,
-  and what changed there brought into the gallery.
+- **Sync Files** (`sync-files/`) — your artworks and exports kept in a folder you pick, in step
+  across your devices (a folder a sync app carries), stacks as folders of their own, and what
+  changed there brought into the gallery. Built for ProCraft and ToonCraft from one manifest.
 - **Comic Work** (`comic-work/`) — prepares a white-out paint layer and recalls a chosen brush.
   Text presets and full last-used text settings are not implemented yet.

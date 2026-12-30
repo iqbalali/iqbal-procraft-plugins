@@ -33,7 +33,7 @@ jobs:
 
       - name: Pack the plugins
         run: |
-          python3 ../procraft/tools/pack_plugin_v2.py save-folder --out dist
+          python3 ../procraft/tools/pack_plugin_v2.py sync-files --out dist
           python3 ../procraft/tools/pack_plugin_v2.py canvas-extend --out dist
           python3 ../procraft/tools/pack_plugin_v2.py page-manager --out dist
           python3 ../procraft/tools/pack_plugin_v2.py comic-work --out dist
@@ -66,7 +66,7 @@ jobs:
             echo "::warning::RELEASE_TOKEN isn't set: the plugins' own repositories weren't published to. Add a token with the repo scope as RELEASE_TOKEN, and run the workflow again."
             exit 0
           fi
-          for dir in save-folder canvas-extend page-manager comic-work; do
+          for dir in sync-files canvas-extend page-manager comic-work; do
             id=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['id'])")
             version=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['version'])")
             about=$(python3 -c "import json; print(json.load(open('$dir/manifest.json'))['description'])")
