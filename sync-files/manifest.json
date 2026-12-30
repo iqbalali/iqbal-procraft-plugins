@@ -1,7 +1,7 @@
 {
   "id": "iqbalali.sync-files",
   "name": "Sync Files",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "0.0.8",
   "api": 1,
   "apps": {
@@ -73,27 +73,27 @@
   ],
   "locales": {
     "ar": {
-      "Bring in changes from the folder": "استيراد التغييرات من المجلد",
-      "Folder": "المجلد",
-      "Keep artworks in a folder": "حفظ الأعمال الفنية في مجلد",
-      "Save your artworks to a folder you choose.": "احفظ أعمالك في مجلد تختاره.",
-      "Save time-lapse videos there": "حفظ فيديوهات التسجيل الزمني في المجلد",
-      "Save a copy of your artworks to your folder": "احفظ نسخة من أعمالك الفنية في مجلدك",
-      "Save exported time-lapse videos there too": "احفظ فيديوهات التسجيل الزمني المصدّرة هناك أيضا",
-      "Careful: newer files in the folder replace the ones in your gallery": "تنبيه: الملفات الأحدث في المجلد تحل محل التي في معرضك"
+      "Bring in changes from the folder": "\u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0645\u0646 \u0627\u0644\u0645\u062c\u0644\u062f",
+      "Folder": "\u0627\u0644\u0645\u062c\u0644\u062f",
+      "Keep artworks in a folder": "\u062d\u0641\u0638 \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0627\u0644\u0641\u0646\u064a\u0629 \u0641\u064a \u0645\u062c\u0644\u062f",
+      "Save your artworks to a folder you choose.": "\u0627\u062d\u0641\u0638 \u0623\u0639\u0645\u0627\u0644\u0643 \u0641\u064a \u0645\u062c\u0644\u062f \u062a\u062e\u062a\u0627\u0631\u0647.",
+      "Save time-lapse videos there": "\u062d\u0641\u0638 \u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0632\u0645\u0646\u064a \u0641\u064a \u0627\u0644\u0645\u062c\u0644\u062f",
+      "Save a copy of your artworks to your folder": "\u0627\u062d\u0641\u0638 \u0646\u0633\u062e\u0629 \u0645\u0646 \u0623\u0639\u0645\u0627\u0644\u0643 \u0627\u0644\u0641\u0646\u064a\u0629 \u0641\u064a \u0645\u062c\u0644\u062f\u0643",
+      "Save exported time-lapse videos there too": "\u0627\u062d\u0641\u0638 \u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0632\u0645\u0646\u064a \u0627\u0644\u0645\u0635\u062f\u0651\u0631\u0629 \u0647\u0646\u0627\u0643 \u0623\u064a\u0636\u0627",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u062a\u0646\u0628\u064a\u0647: \u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0623\u062d\u062f\u062b \u0641\u064a \u0627\u0644\u0645\u062c\u0644\u062f \u062a\u062d\u0644 \u0645\u062d\u0644 \u0627\u0644\u062a\u064a \u0641\u064a \u0645\u0639\u0631\u0636\u0643"
     },
     "bn": {
-      "Bring in changes from the folder": "ফোল্ডার থেকে পরিবর্তন আনুন",
-      "Folder": "ফোল্ডার",
-      "Keep artworks in a folder": "শিল্পকর্ম ফোল্ডারে রাখুন",
-      "Save your artworks to a folder you choose.": "আপনার বেছে নেওয়া ফোল্ডারে আর্টওয়ার্ক সেভ করুন।",
-      "Save time-lapse videos there": "টাইমল্যাপ্স ভিডিও সেখানে রাখুন",
-      "Save a copy of your artworks to your folder": "আপনার ফোল্ডারে শিল্পকর্মের একটি কপি রাখুন",
-      "Save exported time-lapse videos there too": "রপ্তানি করা টাইমল্যাপ্স ভিডিওও সেখানে রাখুন",
-      "Careful: newer files in the folder replace the ones in your gallery": "সতর্কতা: ফোল্ডারের নতুন ফাইল গ্যালারির ফাইলের জায়গা নেয়"
+      "Bring in changes from the folder": "\u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0 \u09a5\u09c7\u0995\u09c7 \u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09a8 \u0986\u09a8\u09c1\u09a8",
+      "Folder": "\u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0",
+      "Keep artworks in a folder": "\u09b6\u09bf\u09b2\u09cd\u09aa\u0995\u09b0\u09cd\u09ae \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0\u09c7 \u09b0\u09be\u0996\u09c1\u09a8",
+      "Save your artworks to a folder you choose.": "\u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09c7\u099b\u09c7 \u09a8\u09c7\u0993\u09af\u09bc\u09be \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0\u09c7 \u0986\u09b0\u09cd\u099f\u0993\u09af\u09bc\u09be\u09b0\u09cd\u0995 \u09b8\u09c7\u09ad \u0995\u09b0\u09c1\u09a8\u0964",
+      "Save time-lapse videos there": "\u099f\u09be\u0987\u09ae\u09b2\u09cd\u09af\u09be\u09aa\u09cd\u09b8 \u09ad\u09bf\u09a1\u09bf\u0993 \u09b8\u09c7\u0996\u09be\u09a8\u09c7 \u09b0\u09be\u0996\u09c1\u09a8",
+      "Save a copy of your artworks to your folder": "\u0986\u09aa\u09a8\u09be\u09b0 \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0\u09c7 \u09b6\u09bf\u09b2\u09cd\u09aa\u0995\u09b0\u09cd\u09ae\u09c7\u09b0 \u098f\u0995\u099f\u09bf \u0995\u09aa\u09bf \u09b0\u09be\u0996\u09c1\u09a8",
+      "Save exported time-lapse videos there too": "\u09b0\u09aa\u09cd\u09a4\u09be\u09a8\u09bf \u0995\u09b0\u09be \u099f\u09be\u0987\u09ae\u09b2\u09cd\u09af\u09be\u09aa\u09cd\u09b8 \u09ad\u09bf\u09a1\u09bf\u0993\u0993 \u09b8\u09c7\u0996\u09be\u09a8\u09c7 \u09b0\u09be\u0996\u09c1\u09a8",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u09b8\u09a4\u09b0\u09cd\u0995\u09a4\u09be: \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0\u09c7\u09b0 \u09a8\u09a4\u09c1\u09a8 \u09ab\u09be\u0987\u09b2 \u0997\u09cd\u09af\u09be\u09b2\u09be\u09b0\u09bf\u09b0 \u09ab\u09be\u0987\u09b2\u09c7\u09b0 \u099c\u09be\u09af\u09bc\u0997\u09be \u09a8\u09c7\u09af\u09bc"
     },
     "de": {
-      "Bring in changes from the folder": "Änderungen aus dem Ordner übernehmen",
+      "Bring in changes from the folder": "\u00c4nderungen aus dem Ordner \u00fcbernehmen",
       "Folder": "Ordner",
       "Keep artworks in a folder": "Bilder in einem Ordner speichern",
       "Save your artworks to a folder you choose.": "Speichere deine Werke in einem Ordner deiner Wahl.",
@@ -107,10 +107,10 @@
       "Folder": "Carpeta",
       "Keep artworks in a folder": "Guardar obras en una carpeta",
       "Save your artworks to a folder you choose.": "Guarda tus obras en la carpeta que elijas.",
-      "Save time-lapse videos there": "Guardar allí los videos a cámara rápida",
+      "Save time-lapse videos there": "Guardar all\u00ed los videos a c\u00e1mara r\u00e1pida",
       "Save a copy of your artworks to your folder": "Guarda una copia de tus obras en tu carpeta",
-      "Save exported time-lapse videos there too": "Guarda allí también los videos a cámara rápida exportados",
-      "Careful: newer files in the folder replace the ones in your gallery": "Cuidado: los archivos más nuevos de la carpeta sustituyen a los de tu galería"
+      "Save exported time-lapse videos there too": "Guarda all\u00ed tambi\u00e9n los videos a c\u00e1mara r\u00e1pida exportados",
+      "Careful: newer files in the folder replace the ones in your gallery": "Cuidado: los archivos m\u00e1s nuevos de la carpeta sustituyen a los de tu galer\u00eda"
     },
     "fil": {
       "Bring in changes from the folder": "Kunin ang mga pagbabago sa folder",
@@ -125,22 +125,22 @@
     "fr": {
       "Bring in changes from the folder": "Appliquer les modifications du dossier",
       "Folder": "Dossier",
-      "Keep artworks in a folder": "Conserver les créations dans un dossier",
-      "Save your artworks to a folder you choose.": "Enregistrez vos œuvres dans le dossier de votre choix.",
-      "Save time-lapse videos there": "Enregistrer les vidéos en accéléré dans ce dossier",
-      "Save a copy of your artworks to your folder": "Enregistrez une copie de vos créations dans votre dossier",
-      "Save exported time-lapse videos there too": "Enregistrez-y aussi les vidéos en accéléré exportées",
-      "Careful: newer files in the folder replace the ones in your gallery": "Attention : les fichiers plus récents du dossier remplacent ceux de la galerie"
+      "Keep artworks in a folder": "Conserver les cr\u00e9ations dans un dossier",
+      "Save your artworks to a folder you choose.": "Enregistrez vos \u0153uvres dans le dossier de votre choix.",
+      "Save time-lapse videos there": "Enregistrer les vid\u00e9os en acc\u00e9l\u00e9r\u00e9 dans ce dossier",
+      "Save a copy of your artworks to your folder": "Enregistrez une copie de vos cr\u00e9ations dans votre dossier",
+      "Save exported time-lapse videos there too": "Enregistrez-y aussi les vid\u00e9os en acc\u00e9l\u00e9r\u00e9 export\u00e9es",
+      "Careful: newer files in the folder replace the ones in your gallery": "Attention : les fichiers plus r\u00e9cents du dossier remplacent ceux de la galerie"
     },
     "hi": {
-      "Bring in changes from the folder": "फ़ोल्डर के बदलाव इंपोर्ट करें",
-      "Folder": "फ़ोल्डर",
-      "Keep artworks in a folder": "कलाकृतियाँ फ़ोल्डर में रखें",
-      "Save your artworks to a folder you choose.": "अपने आर्टवर्क अपनी पसंद के फ़ोल्डर में सहेजें।",
-      "Save time-lapse videos there": "टाइमलैप्स वीडियो वहाँ सेव करें",
-      "Save a copy of your artworks to your folder": "अपनी कलाकृतियों की कॉपी अपने फ़ोल्डर में सेव करें",
-      "Save exported time-lapse videos there too": "एक्सपोर्ट किए गए टाइमलैप्स वीडियो भी वहीं सेव करें",
-      "Careful: newer files in the folder replace the ones in your gallery": "सावधान: फ़ोल्डर की नई फ़ाइलें गैलरी वाली फ़ाइलों की जगह लेती हैं"
+      "Bring in changes from the folder": "\u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u0915\u0947 \u092c\u0926\u0932\u093e\u0935 \u0907\u0902\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902",
+      "Folder": "\u092b\u093c\u094b\u0932\u094d\u0921\u0930",
+      "Keep artworks in a folder": "\u0915\u0932\u093e\u0915\u0943\u0924\u093f\u092f\u093e\u0901 \u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u092e\u0947\u0902 \u0930\u0916\u0947\u0902",
+      "Save your artworks to a folder you choose.": "\u0905\u092a\u0928\u0947 \u0906\u0930\u094d\u091f\u0935\u0930\u094d\u0915 \u0905\u092a\u0928\u0940 \u092a\u0938\u0902\u0926 \u0915\u0947 \u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u092e\u0947\u0902 \u0938\u0939\u0947\u091c\u0947\u0902\u0964",
+      "Save time-lapse videos there": "\u091f\u093e\u0907\u092e\u0932\u0948\u092a\u094d\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u0935\u0939\u093e\u0901 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902",
+      "Save a copy of your artworks to your folder": "\u0905\u092a\u0928\u0940 \u0915\u0932\u093e\u0915\u0943\u0924\u093f\u092f\u094b\u0902 \u0915\u0940 \u0915\u0949\u092a\u0940 \u0905\u092a\u0928\u0947 \u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902",
+      "Save exported time-lapse videos there too": "\u090f\u0915\u094d\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u093f\u090f \u0917\u090f \u091f\u093e\u0907\u092e\u0932\u0948\u092a\u094d\u0938 \u0935\u0940\u0921\u093f\u092f\u094b \u092d\u0940 \u0935\u0939\u0940\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0938\u093e\u0935\u0927\u093e\u0928: \u092b\u093c\u094b\u0932\u094d\u0921\u0930 \u0915\u0940 \u0928\u0908 \u092b\u093c\u093e\u0907\u0932\u0947\u0902 \u0917\u0948\u0932\u0930\u0940 \u0935\u093e\u0932\u0940 \u092b\u093c\u093e\u0907\u0932\u094b\u0902 \u0915\u0940 \u091c\u0917\u0939 \u0932\u0947\u0924\u0940 \u0939\u0948\u0902"
     },
     "id": {
       "Bring in changes from the folder": "Ambil perubahan dari folder",
@@ -157,40 +157,40 @@
       "Folder": "Cartella",
       "Keep artworks in a folder": "Conserva le opere in una cartella",
       "Save your artworks to a folder you choose.": "Salva le tue opere in una cartella a tua scelta.",
-      "Save time-lapse videos there": "Salva lì i video timelapse",
+      "Save time-lapse videos there": "Salva l\u00ec i video timelapse",
       "Save a copy of your artworks to your folder": "Salva una copia delle opere nella tua cartella",
-      "Save exported time-lapse videos there too": "Salva lì anche i video timelapse esportati",
-      "Careful: newer files in the folder replace the ones in your gallery": "Attenzione: i file più recenti nella cartella sostituiscono quelli in galleria"
+      "Save exported time-lapse videos there too": "Salva l\u00ec anche i video timelapse esportati",
+      "Careful: newer files in the folder replace the ones in your gallery": "Attenzione: i file pi\u00f9 recenti nella cartella sostituiscono quelli in galleria"
     },
     "ja": {
-      "Bring in changes from the folder": "フォルダーから変更を読み込む",
-      "Folder": "フォルダー",
-      "Keep artworks in a folder": "作品をフォルダーに保存",
-      "Save your artworks to a folder you choose.": "作品を好きなフォルダに保存します。",
-      "Save time-lapse videos there": "タイムラプス動画も保存",
-      "Save a copy of your artworks to your folder": "作品のコピーをフォルダーに保存します",
-      "Save exported time-lapse videos there too": "書き出したタイムラプス動画もそこに保存します",
-      "Careful: newer files in the folder replace the ones in your gallery": "注意：フォルダー内の新しいファイルがギャラリーの作品を置き換えます"
+      "Bring in changes from the folder": "\u30d5\u30a9\u30eb\u30c0\u30fc\u304b\u3089\u5909\u66f4\u3092\u8aad\u307f\u8fbc\u3080",
+      "Folder": "\u30d5\u30a9\u30eb\u30c0\u30fc",
+      "Keep artworks in a folder": "\u4f5c\u54c1\u3092\u30d5\u30a9\u30eb\u30c0\u30fc\u306b\u4fdd\u5b58",
+      "Save your artworks to a folder you choose.": "\u4f5c\u54c1\u3092\u597d\u304d\u306a\u30d5\u30a9\u30eb\u30c0\u306b\u4fdd\u5b58\u3057\u307e\u3059\u3002",
+      "Save time-lapse videos there": "\u30bf\u30a4\u30e0\u30e9\u30d7\u30b9\u52d5\u753b\u3082\u4fdd\u5b58",
+      "Save a copy of your artworks to your folder": "\u4f5c\u54c1\u306e\u30b3\u30d4\u30fc\u3092\u30d5\u30a9\u30eb\u30c0\u30fc\u306b\u4fdd\u5b58\u3057\u307e\u3059",
+      "Save exported time-lapse videos there too": "\u66f8\u304d\u51fa\u3057\u305f\u30bf\u30a4\u30e0\u30e9\u30d7\u30b9\u52d5\u753b\u3082\u305d\u3053\u306b\u4fdd\u5b58\u3057\u307e\u3059",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u6ce8\u610f\uff1a\u30d5\u30a9\u30eb\u30c0\u30fc\u5185\u306e\u65b0\u3057\u3044\u30d5\u30a1\u30a4\u30eb\u304c\u30ae\u30e3\u30e9\u30ea\u30fc\u306e\u4f5c\u54c1\u3092\u7f6e\u304d\u63db\u3048\u307e\u3059"
     },
     "ko": {
-      "Bring in changes from the folder": "폴더의 변경 사항 가져오기",
-      "Folder": "폴더",
-      "Keep artworks in a folder": "폴더에 작품 보관",
-      "Save your artworks to a folder you choose.": "작품을 원하는 폴더에 저장합니다.",
-      "Save time-lapse videos there": "타임랩스 동영상도 폴더에 저장",
-      "Save a copy of your artworks to your folder": "작품 사본을 내 폴더에 저장합니다",
-      "Save exported time-lapse videos there too": "내보낸 타임랩스 동영상도 그곳에 저장합니다",
-      "Careful: newer files in the folder replace the ones in your gallery": "주의: 폴더의 더 새로운 파일이 갤러리의 파일을 대체합니다"
+      "Bring in changes from the folder": "\ud3f4\ub354\uc758 \ubcc0\uacbd \uc0ac\ud56d \uac00\uc838\uc624\uae30",
+      "Folder": "\ud3f4\ub354",
+      "Keep artworks in a folder": "\ud3f4\ub354\uc5d0 \uc791\ud488 \ubcf4\uad00",
+      "Save your artworks to a folder you choose.": "\uc791\ud488\uc744 \uc6d0\ud558\ub294 \ud3f4\ub354\uc5d0 \uc800\uc7a5\ud569\ub2c8\ub2e4.",
+      "Save time-lapse videos there": "\ud0c0\uc784\ub7a9\uc2a4 \ub3d9\uc601\uc0c1\ub3c4 \ud3f4\ub354\uc5d0 \uc800\uc7a5",
+      "Save a copy of your artworks to your folder": "\uc791\ud488 \uc0ac\ubcf8\uc744 \ub0b4 \ud3f4\ub354\uc5d0 \uc800\uc7a5\ud569\ub2c8\ub2e4",
+      "Save exported time-lapse videos there too": "\ub0b4\ubcf4\ub0b8 \ud0c0\uc784\ub7a9\uc2a4 \ub3d9\uc601\uc0c1\ub3c4 \uadf8\uacf3\uc5d0 \uc800\uc7a5\ud569\ub2c8\ub2e4",
+      "Careful: newer files in the folder replace the ones in your gallery": "\uc8fc\uc758: \ud3f4\ub354\uc758 \ub354 \uc0c8\ub85c\uc6b4 \ud30c\uc77c\uc774 \uac24\ub7ec\ub9ac\uc758 \ud30c\uc77c\uc744 \ub300\uccb4\ud569\ub2c8\ub2e4"
     },
     "mr": {
-      "Bring in changes from the folder": "फोल्डरमधले बदल आणा",
-      "Folder": "फोल्डर",
-      "Keep artworks in a folder": "कलाकृती फोल्डरमध्ये ठेवा",
-      "Save your artworks to a folder you choose.": "तुमची चित्रे निवडलेल्या फोल्डरमध्ये जतन करा.",
-      "Save time-lapse videos there": "टाइम-लॅप्स व्हिडिओ तिथे जतन करा",
-      "Save a copy of your artworks to your folder": "तुमच्या कलाकृतींची प्रत तुमच्या फोल्डरमध्ये जतन करा",
-      "Save exported time-lapse videos there too": "निर्यात केलेले टाइम-लॅप्स व्हिडिओही तिथेच जतन करा",
-      "Careful: newer files in the folder replace the ones in your gallery": "सावधान: फोल्डरमधील नवीन फाइल्स गॅलरीतील फाइल्सची जागा घेतात"
+      "Bring in changes from the folder": "\u092b\u094b\u0932\u094d\u0921\u0930\u092e\u0927\u0932\u0947 \u092c\u0926\u0932 \u0906\u0923\u093e",
+      "Folder": "\u092b\u094b\u0932\u094d\u0921\u0930",
+      "Keep artworks in a folder": "\u0915\u0932\u093e\u0915\u0943\u0924\u0940 \u092b\u094b\u0932\u094d\u0921\u0930\u092e\u0927\u094d\u092f\u0947 \u0920\u0947\u0935\u093e",
+      "Save your artworks to a folder you choose.": "\u0924\u0941\u092e\u091a\u0940 \u091a\u093f\u0924\u094d\u0930\u0947 \u0928\u093f\u0935\u0921\u0932\u0947\u0932\u094d\u092f\u093e \u092b\u094b\u0932\u094d\u0921\u0930\u092e\u0927\u094d\u092f\u0947 \u091c\u0924\u0928 \u0915\u0930\u093e.",
+      "Save time-lapse videos there": "\u091f\u093e\u0907\u092e-\u0932\u0945\u092a\u094d\u0938 \u0935\u094d\u0939\u093f\u0921\u093f\u0913 \u0924\u093f\u0925\u0947 \u091c\u0924\u0928 \u0915\u0930\u093e",
+      "Save a copy of your artworks to your folder": "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u0915\u0932\u093e\u0915\u0943\u0924\u0940\u0902\u091a\u0940 \u092a\u094d\u0930\u0924 \u0924\u0941\u092e\u091a\u094d\u092f\u093e \u092b\u094b\u0932\u094d\u0921\u0930\u092e\u0927\u094d\u092f\u0947 \u091c\u0924\u0928 \u0915\u0930\u093e",
+      "Save exported time-lapse videos there too": "\u0928\u093f\u0930\u094d\u092f\u093e\u0924 \u0915\u0947\u0932\u0947\u0932\u0947 \u091f\u093e\u0907\u092e-\u0932\u0945\u092a\u094d\u0938 \u0935\u094d\u0939\u093f\u0921\u093f\u0913\u0939\u0940 \u0924\u093f\u0925\u0947\u091a \u091c\u0924\u0928 \u0915\u0930\u093e",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0938\u093e\u0935\u0927\u093e\u0928: \u092b\u094b\u0932\u094d\u0921\u0930\u092e\u0927\u0940\u0932 \u0928\u0935\u0940\u0928 \u092b\u093e\u0907\u0932\u094d\u0938 \u0917\u0945\u0932\u0930\u0940\u0924\u0940\u0932 \u092b\u093e\u0907\u0932\u094d\u0938\u091a\u0940 \u091c\u093e\u0917\u093e \u0918\u0947\u0924\u093e\u0924"
     },
     "ms": {
       "Bring in changes from the folder": "Import perubahan daripada folder",
@@ -203,14 +203,14 @@
       "Careful: newer files in the folder replace the ones in your gallery": "Awas: fail lebih baharu dalam folder menggantikan fail dalam galeri anda"
     },
     "pa-Guru": {
-      "Bring in changes from the folder": "ਫੋਲਡਰ ਦੀਆਂ ਸੋਧਾਂ ਲਿਆਓ",
-      "Folder": "ਫੋਲਡਰ",
-      "Keep artworks in a folder": "ਰਚਨਾਵਾਂ ਫੋਲਡਰ ਵਿੱਚ ਰੱਖੋ",
-      "Save your artworks to a folder you choose.": "ਆਪਣੀਆਂ ਕਲਾਕ੍ਰਿਤੀਆਂ ਆਪਣੀ ਚੁਣੀ ਫੋਲਡਰ ਵਿੱਚ ਸਾਂਭੋ।",
-      "Save time-lapse videos there": "ਟਾਈਮ-ਲੈਪਸ ਵੀਡੀਓ ਉੱਥੇ ਸੇਵ ਕਰੋ",
-      "Save a copy of your artworks to your folder": "ਆਪਣੀਆਂ ਰਚਨਾਵਾਂ ਦੀ ਕਾਪੀ ਆਪਣੇ ਫੋਲਡਰ ਵਿੱਚ ਸੇਵ ਕਰੋ",
-      "Save exported time-lapse videos there too": "ਐਕਸਪੋਰਟ ਕੀਤੇ ਟਾਈਮ-ਲੈਪਸ ਵੀਡੀਓ ਵੀ ਉੱਥੇ ਸੇਵ ਕਰੋ",
-      "Careful: newer files in the folder replace the ones in your gallery": "ਧਿਆਨ ਰੱਖੋ: ਫੋਲਡਰ ਦੀਆਂ ਨਵੀਆਂ ਫ਼ਾਈਲਾਂ ਗੈਲਰੀ ਵਾਲੀਆਂ ਦੀ ਥਾਂ ਲੈਂਦੀਆਂ ਹਨ"
+      "Bring in changes from the folder": "\u0a2b\u0a4b\u0a32\u0a21\u0a30 \u0a26\u0a40\u0a06\u0a02 \u0a38\u0a4b\u0a27\u0a3e\u0a02 \u0a32\u0a3f\u0a06\u0a13",
+      "Folder": "\u0a2b\u0a4b\u0a32\u0a21\u0a30",
+      "Keep artworks in a folder": "\u0a30\u0a1a\u0a28\u0a3e\u0a35\u0a3e\u0a02 \u0a2b\u0a4b\u0a32\u0a21\u0a30 \u0a35\u0a3f\u0a71\u0a1a \u0a30\u0a71\u0a16\u0a4b",
+      "Save your artworks to a folder you choose.": "\u0a06\u0a2a\u0a23\u0a40\u0a06\u0a02 \u0a15\u0a32\u0a3e\u0a15\u0a4d\u0a30\u0a3f\u0a24\u0a40\u0a06\u0a02 \u0a06\u0a2a\u0a23\u0a40 \u0a1a\u0a41\u0a23\u0a40 \u0a2b\u0a4b\u0a32\u0a21\u0a30 \u0a35\u0a3f\u0a71\u0a1a \u0a38\u0a3e\u0a02\u0a2d\u0a4b\u0964",
+      "Save time-lapse videos there": "\u0a1f\u0a3e\u0a08\u0a2e-\u0a32\u0a48\u0a2a\u0a38 \u0a35\u0a40\u0a21\u0a40\u0a13 \u0a09\u0a71\u0a25\u0a47 \u0a38\u0a47\u0a35 \u0a15\u0a30\u0a4b",
+      "Save a copy of your artworks to your folder": "\u0a06\u0a2a\u0a23\u0a40\u0a06\u0a02 \u0a30\u0a1a\u0a28\u0a3e\u0a35\u0a3e\u0a02 \u0a26\u0a40 \u0a15\u0a3e\u0a2a\u0a40 \u0a06\u0a2a\u0a23\u0a47 \u0a2b\u0a4b\u0a32\u0a21\u0a30 \u0a35\u0a3f\u0a71\u0a1a \u0a38\u0a47\u0a35 \u0a15\u0a30\u0a4b",
+      "Save exported time-lapse videos there too": "\u0a10\u0a15\u0a38\u0a2a\u0a4b\u0a30\u0a1f \u0a15\u0a40\u0a24\u0a47 \u0a1f\u0a3e\u0a08\u0a2e-\u0a32\u0a48\u0a2a\u0a38 \u0a35\u0a40\u0a21\u0a40\u0a13 \u0a35\u0a40 \u0a09\u0a71\u0a25\u0a47 \u0a38\u0a47\u0a35 \u0a15\u0a30\u0a4b",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0a27\u0a3f\u0a06\u0a28 \u0a30\u0a71\u0a16\u0a4b: \u0a2b\u0a4b\u0a32\u0a21\u0a30 \u0a26\u0a40\u0a06\u0a02 \u0a28\u0a35\u0a40\u0a06\u0a02 \u0a2b\u0a3c\u0a3e\u0a08\u0a32\u0a3e\u0a02 \u0a17\u0a48\u0a32\u0a30\u0a40 \u0a35\u0a3e\u0a32\u0a40\u0a06\u0a02 \u0a26\u0a40 \u0a25\u0a3e\u0a02 \u0a32\u0a48\u0a02\u0a26\u0a40\u0a06\u0a02 \u0a39\u0a28"
     },
     "pl": {
       "Bring in changes from the folder": "Wczytaj zmiany z folderu",
@@ -219,28 +219,28 @@
       "Save your artworks to a folder you choose.": "Zapisuj prace w wybranym folderze.",
       "Save time-lapse videos there": "Zapisuj tam filmy poklatkowe",
       "Save a copy of your artworks to your folder": "Zapisuj kopie prac w swoim folderze",
-      "Save exported time-lapse videos there too": "Zapisuj tam też wyeksportowane filmy poklatkowe",
-      "Careful: newer files in the folder replace the ones in your gallery": "Uwaga: nowsze pliki w folderze zastępują te w galerii"
+      "Save exported time-lapse videos there too": "Zapisuj tam te\u017c wyeksportowane filmy poklatkowe",
+      "Careful: newer files in the folder replace the ones in your gallery": "Uwaga: nowsze pliki w folderze zast\u0119puj\u0105 te w galerii"
     },
     "pt-BR": {
-      "Bring in changes from the folder": "Importar alterações da pasta",
+      "Bring in changes from the folder": "Importar altera\u00e7\u00f5es da pasta",
       "Folder": "Pasta",
       "Keep artworks in a folder": "Guardar artes em uma pasta",
-      "Save your artworks to a folder you choose.": "Salve suas artes na pasta que você escolher.",
-      "Save time-lapse videos there": "Salvar vídeos de time-lapse na pasta",
-      "Save a copy of your artworks to your folder": "Salve uma cópia das suas artes na sua pasta",
-      "Save exported time-lapse videos there too": "Salve lá também os vídeos de time-lapse exportados",
+      "Save your artworks to a folder you choose.": "Salve suas artes na pasta que voc\u00ea escolher.",
+      "Save time-lapse videos there": "Salvar v\u00eddeos de time-lapse na pasta",
+      "Save a copy of your artworks to your folder": "Salve uma c\u00f3pia das suas artes na sua pasta",
+      "Save exported time-lapse videos there too": "Salve l\u00e1 tamb\u00e9m os v\u00eddeos de time-lapse exportados",
       "Careful: newer files in the folder replace the ones in your gallery": "Cuidado: arquivos mais novos na pasta substituem os da sua Galeria"
     },
     "ru": {
-      "Bring in changes from the folder": "Загрузить изменения из папки",
-      "Folder": "Папка",
-      "Keep artworks in a folder": "Хранить работы в папке",
-      "Save your artworks to a folder you choose.": "Сохраняйте работы в выбранную папку.",
-      "Save time-lapse videos there": "Сохранять туда таймлапсы",
-      "Save a copy of your artworks to your folder": "Сохраняйте копии работ в свою папку",
-      "Save exported time-lapse videos there too": "Сохраняйте туда и экспортированные таймлапсы",
-      "Careful: newer files in the folder replace the ones in your gallery": "Осторожно: более новые файлы из папки заменяют работы в галерее"
+      "Bring in changes from the folder": "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u0438\u0437 \u043f\u0430\u043f\u043a\u0438",
+      "Folder": "\u041f\u0430\u043f\u043a\u0430",
+      "Keep artworks in a folder": "\u0425\u0440\u0430\u043d\u0438\u0442\u044c \u0440\u0430\u0431\u043e\u0442\u044b \u0432 \u043f\u0430\u043f\u043a\u0435",
+      "Save your artworks to a folder you choose.": "\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0439\u0442\u0435 \u0440\u0430\u0431\u043e\u0442\u044b \u0432 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u0443\u044e \u043f\u0430\u043f\u043a\u0443.",
+      "Save time-lapse videos there": "\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u044c \u0442\u0443\u0434\u0430 \u0442\u0430\u0439\u043c\u043b\u0430\u043f\u0441\u044b",
+      "Save a copy of your artworks to your folder": "\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0439\u0442\u0435 \u043a\u043e\u043f\u0438\u0438 \u0440\u0430\u0431\u043e\u0442 \u0432 \u0441\u0432\u043e\u044e \u043f\u0430\u043f\u043a\u0443",
+      "Save exported time-lapse videos there too": "\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0439\u0442\u0435 \u0442\u0443\u0434\u0430 \u0438 \u044d\u043a\u0441\u043f\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0442\u0430\u0439\u043c\u043b\u0430\u043f\u0441\u044b",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u041e\u0441\u0442\u043e\u0440\u043e\u0436\u043d\u043e: \u0431\u043e\u043b\u0435\u0435 \u043d\u043e\u0432\u044b\u0435 \u0444\u0430\u0439\u043b\u044b \u0438\u0437 \u043f\u0430\u043f\u043a\u0438 \u0437\u0430\u043c\u0435\u043d\u044f\u044e\u0442 \u0440\u0430\u0431\u043e\u0442\u044b \u0432 \u0433\u0430\u043b\u0435\u0440\u0435\u0435"
     },
     "sw": {
       "Bring in changes from the folder": "Leta mabadiliko kutoka kwenye folda",
@@ -253,94 +253,94 @@
       "Careful: newer files in the folder replace the ones in your gallery": "Tahadhari: faili mpya zaidi kwenye folda huchukua nafasi za zile za matunzio yako"
     },
     "ta": {
-      "Bring in changes from the folder": "கோப்புறையிலிருந்து மாற்றங்களைக் கொண்டுவா",
-      "Folder": "கோப்புறை",
-      "Keep artworks in a folder": "படைப்புகளைக் கோப்புறையில் வை",
-      "Save your artworks to a folder you choose.": "உங்கள் படைப்புகளை விரும்பிய கோப்புறையில் சேமியுங்கள்.",
-      "Save time-lapse videos there": "காலச்சுருக்கக் காணொளிகளை அங்கு சேமி",
-      "Save a copy of your artworks to your folder": "உங்கள் படைப்புகளின் நகலை உங்கள் கோப்புறையில் சேமியுங்கள்",
-      "Save exported time-lapse videos there too": "ஏற்றுமதி செய்த காலச்சுருக்கக் காணொளிகளையும் அங்கே சேமியுங்கள்",
-      "Careful: newer files in the folder replace the ones in your gallery": "கவனம்: கோப்புறையில் உள்ள புதிய கோப்புகள் காட்சியகத்தில் உள்ளவற்றை மாற்றும்"
+      "Bring in changes from the folder": "\u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8\u0baf\u0bbf\u0bb2\u0bbf\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bc1 \u0bae\u0bbe\u0bb1\u0bcd\u0bb1\u0b99\u0bcd\u0b95\u0bb3\u0bc8\u0b95\u0bcd \u0b95\u0bca\u0ba3\u0bcd\u0b9f\u0bc1\u0bb5\u0bbe",
+      "Folder": "\u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8",
+      "Keep artworks in a folder": "\u0baa\u0b9f\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8\u0b95\u0bcd \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8\u0baf\u0bbf\u0bb2\u0bcd \u0bb5\u0bc8",
+      "Save your artworks to a folder you choose.": "\u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0baa\u0b9f\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bc8 \u0bb5\u0bbf\u0bb0\u0bc1\u0bae\u0bcd\u0baa\u0bbf\u0baf \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8\u0baf\u0bbf\u0bb2\u0bcd \u0b9a\u0bc7\u0bae\u0bbf\u0baf\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd.",
+      "Save time-lapse videos there": "\u0b95\u0bbe\u0bb2\u0b9a\u0bcd\u0b9a\u0bc1\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0b95\u0bcd \u0b95\u0bbe\u0ba3\u0bca\u0bb3\u0bbf\u0b95\u0bb3\u0bc8 \u0b85\u0b99\u0bcd\u0b95\u0bc1 \u0b9a\u0bc7\u0bae\u0bbf",
+      "Save a copy of your artworks to your folder": "\u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0baa\u0b9f\u0bc8\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bbf\u0ba9\u0bcd \u0ba8\u0b95\u0bb2\u0bc8 \u0b89\u0b99\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8\u0baf\u0bbf\u0bb2\u0bcd \u0b9a\u0bc7\u0bae\u0bbf\u0baf\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd",
+      "Save exported time-lapse videos there too": "\u0b8f\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0ba4\u0bbf \u0b9a\u0bc6\u0baf\u0bcd\u0ba4 \u0b95\u0bbe\u0bb2\u0b9a\u0bcd\u0b9a\u0bc1\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0b95\u0bcd \u0b95\u0bbe\u0ba3\u0bca\u0bb3\u0bbf\u0b95\u0bb3\u0bc8\u0baf\u0bc1\u0bae\u0bcd \u0b85\u0b99\u0bcd\u0b95\u0bc7 \u0b9a\u0bc7\u0bae\u0bbf\u0baf\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0b95\u0bb5\u0ba9\u0bae\u0bcd: \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0bb1\u0bc8\u0baf\u0bbf\u0bb2\u0bcd \u0b89\u0bb3\u0bcd\u0bb3 \u0baa\u0bc1\u0ba4\u0bbf\u0baf \u0b95\u0bcb\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bcd \u0b95\u0bbe\u0b9f\u0bcd\u0b9a\u0bbf\u0baf\u0b95\u0ba4\u0bcd\u0ba4\u0bbf\u0bb2\u0bcd \u0b89\u0bb3\u0bcd\u0bb3\u0bb5\u0bb1\u0bcd\u0bb1\u0bc8 \u0bae\u0bbe\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd"
     },
     "te": {
-      "Bring in changes from the folder": "ఫోల్డర్ నుంచి మార్పులను తెచ్చు",
-      "Folder": "ఫోల్డర్",
-      "Keep artworks in a folder": "చిత్రాలను ఫోల్డర్‌లో ఉంచు",
-      "Save your artworks to a folder you choose.": "మీ ఆర్ట్‌వర్క్‌లను మీరు ఎంచుకున్న ఫోల్డర్‌లో సేవ్ చేయండి.",
-      "Save time-lapse videos there": "టైమ్ ల్యాప్స్ వీడియోలను అక్కడ సేవ్ చేయి",
-      "Save a copy of your artworks to your folder": "మీ చిత్రాల కాపీని మీ ఫోల్డర్‌లో సేవ్ చేయండి",
-      "Save exported time-lapse videos there too": "ఎగుమతి చేసిన టైమ్ ల్యాప్స్ వీడియోలను కూడా అక్కడ సేవ్ చేయండి",
-      "Careful: newer files in the folder replace the ones in your gallery": "జాగ్రత్త: ఫోల్డర్‌లోని కొత్త ఫైళ్లు గ్యాలరీలో ఉన్నవాటి స్థానంలోకి వస్తాయి"
+      "Bring in changes from the folder": "\u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d \u0c28\u0c41\u0c02\u0c1a\u0c3f \u0c2e\u0c3e\u0c30\u0c4d\u0c2a\u0c41\u0c32\u0c28\u0c41 \u0c24\u0c46\u0c1a\u0c4d\u0c1a\u0c41",
+      "Folder": "\u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d",
+      "Keep artworks in a folder": "\u0c1a\u0c3f\u0c24\u0c4d\u0c30\u0c3e\u0c32\u0c28\u0c41 \u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d\u200c\u0c32\u0c4b \u0c09\u0c02\u0c1a\u0c41",
+      "Save your artworks to a folder you choose.": "\u0c2e\u0c40 \u0c06\u0c30\u0c4d\u0c1f\u0c4d\u200c\u0c35\u0c30\u0c4d\u0c15\u0c4d\u200c\u0c32\u0c28\u0c41 \u0c2e\u0c40\u0c30\u0c41 \u0c0e\u0c02\u0c1a\u0c41\u0c15\u0c41\u0c28\u0c4d\u0c28 \u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d\u200c\u0c32\u0c4b \u0c38\u0c47\u0c35\u0c4d \u0c1a\u0c47\u0c2f\u0c02\u0c21\u0c3f.",
+      "Save time-lapse videos there": "\u0c1f\u0c48\u0c2e\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2a\u0c4d\u0c38\u0c4d \u0c35\u0c40\u0c21\u0c3f\u0c2f\u0c4b\u0c32\u0c28\u0c41 \u0c05\u0c15\u0c4d\u0c15\u0c21 \u0c38\u0c47\u0c35\u0c4d \u0c1a\u0c47\u0c2f\u0c3f",
+      "Save a copy of your artworks to your folder": "\u0c2e\u0c40 \u0c1a\u0c3f\u0c24\u0c4d\u0c30\u0c3e\u0c32 \u0c15\u0c3e\u0c2a\u0c40\u0c28\u0c3f \u0c2e\u0c40 \u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d\u200c\u0c32\u0c4b \u0c38\u0c47\u0c35\u0c4d \u0c1a\u0c47\u0c2f\u0c02\u0c21\u0c3f",
+      "Save exported time-lapse videos there too": "\u0c0e\u0c17\u0c41\u0c2e\u0c24\u0c3f \u0c1a\u0c47\u0c38\u0c3f\u0c28 \u0c1f\u0c48\u0c2e\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2a\u0c4d\u0c38\u0c4d \u0c35\u0c40\u0c21\u0c3f\u0c2f\u0c4b\u0c32\u0c28\u0c41 \u0c15\u0c42\u0c21\u0c3e \u0c05\u0c15\u0c4d\u0c15\u0c21 \u0c38\u0c47\u0c35\u0c4d \u0c1a\u0c47\u0c2f\u0c02\u0c21\u0c3f",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0c1c\u0c3e\u0c17\u0c4d\u0c30\u0c24\u0c4d\u0c24: \u0c2b\u0c4b\u0c32\u0c4d\u0c21\u0c30\u0c4d\u200c\u0c32\u0c4b\u0c28\u0c3f \u0c15\u0c4a\u0c24\u0c4d\u0c24 \u0c2b\u0c48\u0c33\u0c4d\u0c32\u0c41 \u0c17\u0c4d\u0c2f\u0c3e\u0c32\u0c30\u0c40\u0c32\u0c4b \u0c09\u0c28\u0c4d\u0c28\u0c35\u0c3e\u0c1f\u0c3f \u0c38\u0c4d\u0c25\u0c3e\u0c28\u0c02\u0c32\u0c4b\u0c15\u0c3f \u0c35\u0c38\u0c4d\u0c24\u0c3e\u0c2f\u0c3f"
     },
     "th": {
-      "Bring in changes from the folder": "รับการเปลี่ยนแปลงจากโฟลเดอร์",
-      "Folder": "โฟลเดอร์",
-      "Keep artworks in a folder": "เก็บผลงานไว้ในโฟลเดอร์",
-      "Save your artworks to a folder you choose.": "บันทึกผลงานลงในโฟลเดอร์ที่คุณเลือก",
-      "Save time-lapse videos there": "บันทึกวิดีโอไทม์แลปส์ไว้ที่นั่น",
-      "Save a copy of your artworks to your folder": "บันทึกสำเนาผลงานลงในโฟลเดอร์ของคุณ",
-      "Save exported time-lapse videos there too": "บันทึกวิดีโอไทม์แลปส์ที่ส่งออกไว้ที่นั่นด้วย",
-      "Careful: newer files in the folder replace the ones in your gallery": "ระวัง: ไฟล์ที่ใหม่กว่าในโฟลเดอร์จะแทนที่ไฟล์ในแกลเลอรี"
+      "Bring in changes from the folder": "\u0e23\u0e31\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e41\u0e1b\u0e25\u0e07\u0e08\u0e32\u0e01\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c",
+      "Folder": "\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c",
+      "Keep artworks in a folder": "\u0e40\u0e01\u0e47\u0e1a\u0e1c\u0e25\u0e07\u0e32\u0e19\u0e44\u0e27\u0e49\u0e43\u0e19\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c",
+      "Save your artworks to a folder you choose.": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e1c\u0e25\u0e07\u0e32\u0e19\u0e25\u0e07\u0e43\u0e19\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c\u0e17\u0e35\u0e48\u0e04\u0e38\u0e13\u0e40\u0e25\u0e37\u0e2d\u0e01",
+      "Save time-lapse videos there": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e27\u0e34\u0e14\u0e35\u0e42\u0e2d\u0e44\u0e17\u0e21\u0e4c\u0e41\u0e25\u0e1b\u0e2a\u0e4c\u0e44\u0e27\u0e49\u0e17\u0e35\u0e48\u0e19\u0e31\u0e48\u0e19",
+      "Save a copy of your artworks to your folder": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e2a\u0e33\u0e40\u0e19\u0e32\u0e1c\u0e25\u0e07\u0e32\u0e19\u0e25\u0e07\u0e43\u0e19\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13",
+      "Save exported time-lapse videos there too": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e27\u0e34\u0e14\u0e35\u0e42\u0e2d\u0e44\u0e17\u0e21\u0e4c\u0e41\u0e25\u0e1b\u0e2a\u0e4c\u0e17\u0e35\u0e48\u0e2a\u0e48\u0e07\u0e2d\u0e2d\u0e01\u0e44\u0e27\u0e49\u0e17\u0e35\u0e48\u0e19\u0e31\u0e48\u0e19\u0e14\u0e49\u0e27\u0e22",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u0e23\u0e30\u0e27\u0e31\u0e07: \u0e44\u0e1f\u0e25\u0e4c\u0e17\u0e35\u0e48\u0e43\u0e2b\u0e21\u0e48\u0e01\u0e27\u0e48\u0e32\u0e43\u0e19\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c\u0e08\u0e30\u0e41\u0e17\u0e19\u0e17\u0e35\u0e48\u0e44\u0e1f\u0e25\u0e4c\u0e43\u0e19\u0e41\u0e01\u0e25\u0e40\u0e25\u0e2d\u0e23\u0e35"
     },
     "tr": {
-      "Bring in changes from the folder": "Klasördeki değişiklikleri al",
-      "Folder": "Klasör",
-      "Keep artworks in a folder": "Çalışmaları klasörde sakla",
-      "Save your artworks to a folder you choose.": "Çalışmalarını seçtiğin klasöre kaydet.",
-      "Save time-lapse videos there": "Hızlandırılmış videoları bu klasöre kaydet",
-      "Save a copy of your artworks to your folder": "Çalışmalarınızın bir kopyasını klasörünüze kaydedin",
-      "Save exported time-lapse videos there too": "Dışa aktarılan hızlandırılmış videoları da oraya kaydedin",
-      "Careful: newer files in the folder replace the ones in your gallery": "Dikkat: klasördeki daha yeni dosyalar galerinizdekilerin yerini alır"
+      "Bring in changes from the folder": "Klas\u00f6rdeki de\u011fi\u015fiklikleri al",
+      "Folder": "Klas\u00f6r",
+      "Keep artworks in a folder": "\u00c7al\u0131\u015fmalar\u0131 klas\u00f6rde sakla",
+      "Save your artworks to a folder you choose.": "\u00c7al\u0131\u015fmalar\u0131n\u0131 se\u00e7ti\u011fin klas\u00f6re kaydet.",
+      "Save time-lapse videos there": "H\u0131zland\u0131r\u0131lm\u0131\u015f videolar\u0131 bu klas\u00f6re kaydet",
+      "Save a copy of your artworks to your folder": "\u00c7al\u0131\u015fmalar\u0131n\u0131z\u0131n bir kopyas\u0131n\u0131 klas\u00f6r\u00fcn\u00fcze kaydedin",
+      "Save exported time-lapse videos there too": "D\u0131\u015fa aktar\u0131lan h\u0131zland\u0131r\u0131lm\u0131\u015f videolar\u0131 da oraya kaydedin",
+      "Careful: newer files in the folder replace the ones in your gallery": "Dikkat: klas\u00f6rdeki daha yeni dosyalar galerinizdekilerin yerini al\u0131r"
     },
     "uk": {
-      "Bring in changes from the folder": "Імпортувати зміни з теки",
-      "Folder": "Тека",
-      "Keep artworks in a folder": "Зберігати роботи в теці",
-      "Save your artworks to a folder you choose.": "Зберігайте роботи в обрану папку.",
-      "Save time-lapse videos there": "Зберігати там відео малювання",
-      "Save a copy of your artworks to your folder": "Зберігайте копію робіт у своїй теці",
-      "Save exported time-lapse videos there too": "Зберігайте там і експортовані відео малювання",
-      "Careful: newer files in the folder replace the ones in your gallery": "Обережно: новіші файли в теці замінюють роботи в галереї"
+      "Bring in changes from the folder": "\u0406\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0437\u043c\u0456\u043d\u0438 \u0437 \u0442\u0435\u043a\u0438",
+      "Folder": "\u0422\u0435\u043a\u0430",
+      "Keep artworks in a folder": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0442\u0438 \u0440\u043e\u0431\u043e\u0442\u0438 \u0432 \u0442\u0435\u0446\u0456",
+      "Save your artworks to a folder you choose.": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0439\u0442\u0435 \u0440\u043e\u0431\u043e\u0442\u0438 \u0432 \u043e\u0431\u0440\u0430\u043d\u0443 \u043f\u0430\u043f\u043a\u0443.",
+      "Save time-lapse videos there": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0442\u0438 \u0442\u0430\u043c \u0432\u0456\u0434\u0435\u043e \u043c\u0430\u043b\u044e\u0432\u0430\u043d\u043d\u044f",
+      "Save a copy of your artworks to your folder": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0439\u0442\u0435 \u043a\u043e\u043f\u0456\u044e \u0440\u043e\u0431\u0456\u0442 \u0443 \u0441\u0432\u043e\u0457\u0439 \u0442\u0435\u0446\u0456",
+      "Save exported time-lapse videos there too": "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0439\u0442\u0435 \u0442\u0430\u043c \u0456 \u0435\u043a\u0441\u043f\u043e\u0440\u0442\u043e\u0432\u0430\u043d\u0456 \u0432\u0456\u0434\u0435\u043e \u043c\u0430\u043b\u044e\u0432\u0430\u043d\u043d\u044f",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u041e\u0431\u0435\u0440\u0435\u0436\u043d\u043e: \u043d\u043e\u0432\u0456\u0448\u0456 \u0444\u0430\u0439\u043b\u0438 \u0432 \u0442\u0435\u0446\u0456 \u0437\u0430\u043c\u0456\u043d\u044e\u044e\u0442\u044c \u0440\u043e\u0431\u043e\u0442\u0438 \u0432 \u0433\u0430\u043b\u0435\u0440\u0435\u0457"
     },
     "ur": {
-      "Bring in changes from the folder": "فولڈر کی تبدیلیاں لائیں",
-      "Folder": "فولڈر",
-      "Keep artworks in a folder": "فن پارے فولڈر میں رکھیں",
-      "Save your artworks to a folder you choose.": "اپنے آرٹ ورک اپنی پسند کے فولڈر میں محفوظ کریں۔",
-      "Save time-lapse videos there": "ٹائم لیپس ویڈیوز وہاں محفوظ کریں",
-      "Save a copy of your artworks to your folder": "اپنے فن پاروں کی نقل اپنے فولڈر میں محفوظ کریں",
-      "Save exported time-lapse videos there too": "برآمد کی ہوئی ٹائم لیپس ویڈیوز بھی وہیں محفوظ کریں",
-      "Careful: newer files in the folder replace the ones in your gallery": "خبردار: فولڈر کی نئی فائلیں گیلری والی فائلوں کی جگہ لے لیتی ہیں"
+      "Bring in changes from the folder": "\u0641\u0648\u0644\u0688\u0631 \u06a9\u06cc \u062a\u0628\u062f\u06cc\u0644\u06cc\u0627\u06ba \u0644\u0627\u0626\u06cc\u06ba",
+      "Folder": "\u0641\u0648\u0644\u0688\u0631",
+      "Keep artworks in a folder": "\u0641\u0646 \u067e\u0627\u0631\u06d2 \u0641\u0648\u0644\u0688\u0631 \u0645\u06cc\u06ba \u0631\u06a9\u06be\u06cc\u06ba",
+      "Save your artworks to a folder you choose.": "\u0627\u067e\u0646\u06d2 \u0622\u0631\u0679 \u0648\u0631\u06a9 \u0627\u067e\u0646\u06cc \u067e\u0633\u0646\u062f \u06a9\u06d2 \u0641\u0648\u0644\u0688\u0631 \u0645\u06cc\u06ba \u0645\u062d\u0641\u0648\u0638 \u06a9\u0631\u06cc\u06ba\u06d4",
+      "Save time-lapse videos there": "\u0679\u0627\u0626\u0645 \u0644\u06cc\u067e\u0633 \u0648\u06cc\u0688\u06cc\u0648\u0632 \u0648\u06c1\u0627\u06ba \u0645\u062d\u0641\u0648\u0638 \u06a9\u0631\u06cc\u06ba",
+      "Save a copy of your artworks to your folder": "\u0627\u067e\u0646\u06d2 \u0641\u0646 \u067e\u0627\u0631\u0648\u06ba \u06a9\u06cc \u0646\u0642\u0644 \u0627\u067e\u0646\u06d2 \u0641\u0648\u0644\u0688\u0631 \u0645\u06cc\u06ba \u0645\u062d\u0641\u0648\u0638 \u06a9\u0631\u06cc\u06ba",
+      "Save exported time-lapse videos there too": "\u0628\u0631\u0622\u0645\u062f \u06a9\u06cc \u06c1\u0648\u0626\u06cc \u0679\u0627\u0626\u0645 \u0644\u06cc\u067e\u0633 \u0648\u06cc\u0688\u06cc\u0648\u0632 \u0628\u06be\u06cc \u0648\u06c1\u06cc\u06ba \u0645\u062d\u0641\u0648\u0638 \u06a9\u0631\u06cc\u06ba",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u062e\u0628\u0631\u062f\u0627\u0631: \u0641\u0648\u0644\u0688\u0631 \u06a9\u06cc \u0646\u0626\u06cc \u0641\u0627\u0626\u0644\u06cc\u06ba \u06af\u06cc\u0644\u0631\u06cc \u0648\u0627\u0644\u06cc \u0641\u0627\u0626\u0644\u0648\u06ba \u06a9\u06cc \u062c\u06af\u06c1 \u0644\u06d2 \u0644\u06cc\u062a\u06cc \u06c1\u06cc\u06ba"
     },
     "vi": {
-      "Bring in changes from the folder": "Nhập thay đổi từ thư mục",
-      "Folder": "Thư mục",
-      "Keep artworks in a folder": "Giữ tác phẩm trong thư mục",
-      "Save your artworks to a folder you choose.": "Lưu tranh vào thư mục bạn chọn.",
-      "Save time-lapse videos there": "Lưu video tua nhanh vào đó",
-      "Save a copy of your artworks to your folder": "Lưu một bản sao tác phẩm vào thư mục của bạn",
-      "Save exported time-lapse videos there too": "Lưu cả video tua nhanh đã xuất vào đó",
-      "Careful: newer files in the folder replace the ones in your gallery": "Cẩn thận: tệp mới hơn trong thư mục sẽ thay tệp trong thư viện tranh"
+      "Bring in changes from the folder": "Nh\u1eadp thay \u0111\u1ed5i t\u1eeb th\u01b0 m\u1ee5c",
+      "Folder": "Th\u01b0 m\u1ee5c",
+      "Keep artworks in a folder": "Gi\u1eef t\u00e1c ph\u1ea9m trong th\u01b0 m\u1ee5c",
+      "Save your artworks to a folder you choose.": "L\u01b0u tranh v\u00e0o th\u01b0 m\u1ee5c b\u1ea1n ch\u1ecdn.",
+      "Save time-lapse videos there": "L\u01b0u video tua nhanh v\u00e0o \u0111\u00f3",
+      "Save a copy of your artworks to your folder": "L\u01b0u m\u1ed9t b\u1ea3n sao t\u00e1c ph\u1ea9m v\u00e0o th\u01b0 m\u1ee5c c\u1ee7a b\u1ea1n",
+      "Save exported time-lapse videos there too": "L\u01b0u c\u1ea3 video tua nhanh \u0111\u00e3 xu\u1ea5t v\u00e0o \u0111\u00f3",
+      "Careful: newer files in the folder replace the ones in your gallery": "C\u1ea9n th\u1eadn: t\u1ec7p m\u1edbi h\u01a1n trong th\u01b0 m\u1ee5c s\u1ebd thay t\u1ec7p trong th\u01b0 vi\u1ec7n tranh"
     },
     "zh-Hans": {
-      "Bring in changes from the folder": "导入文件夹中的更改",
-      "Folder": "文件夹",
-      "Keep artworks in a folder": "将作品保存在文件夹中",
-      "Save your artworks to a folder you choose.": "将作品保存到你选择的文件夹。",
-      "Save time-lapse videos there": "将延时视频保存到此文件夹",
-      "Save a copy of your artworks to your folder": "将作品副本保存到你的文件夹",
-      "Save exported time-lapse videos there too": "导出的延时视频也保存到那里",
-      "Careful: newer files in the folder replace the ones in your gallery": "注意：文件夹中的较新文件会替换图库中的文件"
+      "Bring in changes from the folder": "\u5bfc\u5165\u6587\u4ef6\u5939\u4e2d\u7684\u66f4\u6539",
+      "Folder": "\u6587\u4ef6\u5939",
+      "Keep artworks in a folder": "\u5c06\u4f5c\u54c1\u4fdd\u5b58\u5728\u6587\u4ef6\u5939\u4e2d",
+      "Save your artworks to a folder you choose.": "\u5c06\u4f5c\u54c1\u4fdd\u5b58\u5230\u4f60\u9009\u62e9\u7684\u6587\u4ef6\u5939\u3002",
+      "Save time-lapse videos there": "\u5c06\u5ef6\u65f6\u89c6\u9891\u4fdd\u5b58\u5230\u6b64\u6587\u4ef6\u5939",
+      "Save a copy of your artworks to your folder": "\u5c06\u4f5c\u54c1\u526f\u672c\u4fdd\u5b58\u5230\u4f60\u7684\u6587\u4ef6\u5939",
+      "Save exported time-lapse videos there too": "\u5bfc\u51fa\u7684\u5ef6\u65f6\u89c6\u9891\u4e5f\u4fdd\u5b58\u5230\u90a3\u91cc",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u6ce8\u610f\uff1a\u6587\u4ef6\u5939\u4e2d\u7684\u8f83\u65b0\u6587\u4ef6\u4f1a\u66ff\u6362\u56fe\u5e93\u4e2d\u7684\u6587\u4ef6"
     },
     "zh-Hant": {
-      "Bring in changes from the folder": "匯入資料夾中的變更",
-      "Folder": "資料夾",
-      "Keep artworks in a folder": "將作品儲存在資料夾中",
-      "Save your artworks to a folder you choose.": "將作品儲存到你選擇的資料夾。",
-      "Save time-lapse videos there": "將縮時影片儲存到此資料夾",
-      "Save a copy of your artworks to your folder": "將作品副本儲存到你的資料夾",
-      "Save exported time-lapse videos there too": "匯出的縮時影片也儲存到那裡",
-      "Careful: newer files in the folder replace the ones in your gallery": "注意：資料夾中的較新檔案會取代作品庫中的檔案"
+      "Bring in changes from the folder": "\u532f\u5165\u8cc7\u6599\u593e\u4e2d\u7684\u8b8a\u66f4",
+      "Folder": "\u8cc7\u6599\u593e",
+      "Keep artworks in a folder": "\u5c07\u4f5c\u54c1\u5132\u5b58\u5728\u8cc7\u6599\u593e\u4e2d",
+      "Save your artworks to a folder you choose.": "\u5c07\u4f5c\u54c1\u5132\u5b58\u5230\u4f60\u9078\u64c7\u7684\u8cc7\u6599\u593e\u3002",
+      "Save time-lapse videos there": "\u5c07\u7e2e\u6642\u5f71\u7247\u5132\u5b58\u5230\u6b64\u8cc7\u6599\u593e",
+      "Save a copy of your artworks to your folder": "\u5c07\u4f5c\u54c1\u526f\u672c\u5132\u5b58\u5230\u4f60\u7684\u8cc7\u6599\u593e",
+      "Save exported time-lapse videos there too": "\u532f\u51fa\u7684\u7e2e\u6642\u5f71\u7247\u4e5f\u5132\u5b58\u5230\u90a3\u88e1",
+      "Careful: newer files in the folder replace the ones in your gallery": "\u6ce8\u610f\uff1a\u8cc7\u6599\u593e\u4e2d\u7684\u8f03\u65b0\u6a94\u6848\u6703\u53d6\u4ee3\u4f5c\u54c1\u5eab\u4e2d\u7684\u6a94\u6848"
     }
   }
 }
