@@ -50,7 +50,7 @@ done
 
 # packed again, so the dist kept in the repository is what the tags say it is
 procraft="${PROCRAFT:-$PWD/../procraft}"
-for d in save-folder canvas-extend page-manager; do
+for d in save-folder canvas-extend page-manager comic-work; do
     python3 "$procraft/tools/pack_plugin_v2.py" "$PWD/$d" --out "$PWD/dist" >/dev/null
     echo "  packed $d"
 done

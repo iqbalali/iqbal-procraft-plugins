@@ -1,0 +1,21 @@
+[package]
+name = "comic-work"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Comic workflow tools for ProCraft"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+procraft-plugin = { path = "../../procraft/sdk/procraft-plugin" }
+
+[workspace]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

@@ -1,0 +1,12 @@
+{
+  "id": "iqbalali.comic-work",
+  "name": "Comic Work",
+  "version": "0.1.0",
+  "minAppVersion": "0.0.8",
+  "api": 1,
+  "author": "Iqbal Ali",
+  "authorUrl": "https://github.com/iqbalali",
+  "repo": "iqbalali/procraft-comic-work",
+  "description": "Tools for preparing comic pages.",
+  "controls": []
+}
