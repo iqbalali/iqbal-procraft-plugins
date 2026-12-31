@@ -82,14 +82,52 @@ impl ComicWork {
             Ok(_) => Ok(()),
         }
     }
+
+    /// The text style kept under a preset, taken onto the text under where the QuickMenu was
+    /// opened: its letters, its place and its size stay.
+    fn apply_preset(&self, args: &Value) -> Result<()> {
+        let at = (args.get("x").and_then(Value::as_f64), args.get("y").and_then(Value::as_f64));
+        let presets = call("text.presets.list", &Value::Null)?
+            .get("presets").and_then(Value::as_array).cloned().unwrap_or_default();
+        let (one, more) = match presets.as_slice() {
+            [] => return ui::notice("No text style is kept yet. Keep one with text.presets.save."),
+            [one] => (one, None),
+            many => (&many[0], Some(many.len() - 1)),
+        };
+        let id = one.get("id").and_then(Value::as_str).ok_or_else(|| bad_reply("A kept style has no id."))?;
+        let (layer, select) = match at {
+            (Some(x), Some(y)) => {
+                let layers = call("layers.at", &json!({ "x": x, "y": y }))?
+                    .get("layers").and_then(Value::as_array).cloned().unwrap_or_default();
+                let text = layers.into_iter().find_map(|id| {
+                    call("layers.list", &Value::Null).ok()?.as_array()?.iter()
+                        .find(|layer| layer.get("id").and_then(Value::as_u64) == id.as_u64())
+                        .filter(|layer| layer.get("kind").and_then(Value::as_str) == Some("text"))
+                        .and_then(|layer| layer.get("id").and_then(Value::as_u64))
+                });
+                match text {
+                    Some(id) => (Some(id), true),
+                    None => return ui::notice("No text under there. Tap on your text, then try again."),
+                }
+            }
+            _ => (None, false),
+        };
+        call("text.presets.apply", &json!({ "id": id, "layer": layer, "select": select }))?;
+        match more {
+            Some(n) => ui::notice(&format!("Text style applied. {} more kept: ask for one by its name.", n)),
+            None => ui::notice("Text style applied."),
+        }
+    }
 }
 
 impl Plugin for ComicWork {
     fn start(&mut self) -> Result<()> {
-        for (command, label) in [("prepare", "White-out"), ("pick-brush", "Choose white-out brush")] {
+        for (command, label) in
+            [("prepare", "White-out"), ("pick-brush", "Choose white-out brush"), ("apply-preset", "Apply text style")]
+        {
             commands::register(command, label)?;
-            ui::menu_item(&format!("{command}_card").replace('-', "_"), label, command, Place::Card)?;
-            ui::menu_item(&format!("{command}_canvas").replace('-', "_"), label, command, Place::Canvas)?;
+            let place = if command == "apply-preset" { Place::Canvas } else { Place::Card };
+            ui::menu_item(&format!("{command}_item").replace('-', "_"), label, command, place)?;
             match call("ui.quickmenu_item", &json!({ "id": command.replace('-', "_"), "label": label, "command": command })) {
                 Err(error) if error.code == "unknown_method" || error.code == "unsupported" => {}
                 Err(error) => return Err(error),
@@ -99,10 +137,11 @@ impl Plugin for ComicWork {
         Ok(())
     }
 
-    fn command(&mut self, name: &str, _args: Value) {
+    fn command(&mut self, name: &str, args: Value) {
         let result = match name {
             "prepare" => self.prepare(),
             "pick-brush" => self.pick_brush(),
+            "apply-preset" => self.apply_preset(&args),
             _ => return,
         };
         report(result);
