@@ -43,6 +43,9 @@ pub struct Record {
     pub identity_pending: bool,
     /// This device has already applied the deletion; a restored document is a new artwork.
     pub deleted_locally: bool,
+    /// The file was taken out of the folder (this device found it gone): never written again of
+    /// its own accord — only an explicit Push puts a file back — until the file is there again.
+    pub folder_deleted: Option<Stamp>,
     /// A video it put there.
     pub video: bool,
 }
@@ -194,6 +197,10 @@ impl Notes {
                 if r.deleted_locally {
                     entry.insert("deleted_locally".into(), true.into());
                 }
+                if let Some(s) = r.folder_deleted {
+                    entry.insert("folder_deleted_size".into(), s.size.into());
+                    entry.insert("folder_deleted_ms".into(), s.modified.into());
+                }
                 if r.video {
                     entry.insert("video".into(), true.into());
                 }
@@ -257,10 +264,12 @@ impl Notes {
     }
 
     /// Whether a file named `name` is taken, in `listing` or here (names alike but for case are
-    /// one, as most folders take them).
+    /// one, as most folders take them). A file whose note says the folder's copy was taken away
+    /// holds nothing there: its name is free again.
     pub fn taken(&self, listing: &[FolderFile], name: &str) -> bool {
         let same = |other: &str| other.eq_ignore_ascii_case(name);
-        listing.iter().any(|e| same(&e.name)) || self.files.keys().any(|k| same(k))
+        listing.iter().any(|e| same(&e.name))
+            || self.files.iter().any(|(k, r)| r.folder_deleted.is_none() && same(k))
     }
 
     /// Whether `entry` is as it last wrote or read it.
@@ -279,19 +288,29 @@ impl Notes {
     }
 
     /// What a save of document `id` (now at `revision`, named `base` as a file, `ext` its file's
-    /// extension) does in a folder listed as `listing`:
+    /// extension) does in a folder listed as `listing`; `explicit` when the person asked (a Push),
+    /// which alone puts back a file the folder no longer has:
     /// - its file there as it was left: written over if the document changed since, renamed first
     ///   if the document was, else left as it is (nothing written: a sync app would carry the same
     ///   picture to every device again, newer by its time);
     /// - its file there written since (another device): left to be brought in, unless the document
     ///   changed here too, when it goes under a name of its own beside it;
-    /// - its file gone (taken away, or renamed on another device): not put back, unless the
-    ///   document changed here since, when it goes under a name of its own;
+    /// - its file gone (taken away, or renamed on another device): noted as taken away and not put
+    ///   back — not even when the document changed here — unless this is an explicit Push, when it
+    ///   is written anew under the name it had;
     /// - none yet: under a name of its own (named after it, unless a file there or noted has that).
     ///
     /// A file it lets go of is no document's from then on: never written over, and brought in if
     /// it changes.
-    pub fn file_for(&mut self, listing: &[FolderFile], id: &str, base: &str, ext: &str, revision: &str) -> Plan {
+    pub fn file_for(
+        &mut self,
+        listing: &[FolderFile],
+        id: &str,
+        base: &str,
+        ext: &str,
+        revision: &str,
+        explicit: bool,
+    ) -> Plan {
         let fresh = |notes: &Notes| Plan::Write(notes.fresh_name(listing, base, "_", ext));
         let mine = self
             .files
@@ -306,6 +325,12 @@ impl Notes {
         let bare = base.rsplit_once('/').map(|(_, n)| n).unwrap_or(base);
         match listing.iter().find(|e| e.name == mine) {
             Some(entry) if self.unchanged(entry) => {
+                // the file is there again: whatever was noted of its being taken away is over
+                if record.folder_deleted.is_some()
+                    && let Some(r) = self.files.get_mut(&mine)
+                {
+                    r.folder_deleted = None;
+                }
                 let renamed = match &record.named {
                     Some(named) => named.rsplit_once('/').map(|(_, n)| n).unwrap_or(named) != bare,
                     // (noted before names were)
@@ -322,9 +347,9 @@ impl Notes {
                 }
                 if same_here { Plan::Nothing } else { Plan::Write(mine) }
             }
-            _ => {
-                // nothing changed here: written there since, it comes in over this one; gone, it
-                // isn't put back (nor, kept as its, at the next save as it was)
+            Some(_) => {
+                // written there since (another device): left to be brought in, unless the
+                // document changed here too, when it goes under a name of its own beside it
                 if same_here {
                     return Plan::Nothing;
                 }
@@ -333,6 +358,27 @@ impl Notes {
                     r.revision = None;
                 }
                 fresh(self)
+            }
+            None => {
+                if !explicit {
+                    // gone from there: noted as taken away, and never put back of its own accord —
+                    // not even when the document changed here. Only an explicit Push puts a file
+                    // back.
+                    if record.folder_deleted.is_none()
+                        && let Some(r) = self.files.get_mut(&mine)
+                    {
+                        r.folder_deleted = record.stamp;
+                    }
+                    return Plan::Nothing;
+                }
+                // asked for: the file written anew, under the name it had. The name is free while
+                // the note stands, so the fresh name is picked with the note still standing, and
+                // the note goes with its being written.
+                let plan = fresh(self);
+                if let Some(r) = self.files.get_mut(&mine) {
+                    r.folder_deleted = None;
+                }
+                plan
             }
         }
     }
@@ -355,8 +401,10 @@ impl Notes {
                 gone.iter().filter(|g| self.files.get(*g).is_some_and(|r| r.stamp == stamp)).cloned().collect();
             let newcomers = new.iter().filter(|e| Some(Stamp::of(e)) == stamp).count();
             if let ([was], 1) = (was.as_slice(), newcomers)
-                && let Some(record) = self.files.remove(was)
+                && let Some(mut record) = self.files.remove(was)
             {
+                // the file is there again, under its new name: no note of its being taken away
+                record.folder_deleted = None;
                 self.files.insert(entry.name.clone(), record);
             }
         }
@@ -406,6 +454,10 @@ pub fn record_of(entry: &Value) -> Record {
             .map(|items| items.iter().filter_map(Value::as_u64).collect()).unwrap_or_default(),
         identity_pending: entry.get("identity_pending").and_then(Value::as_bool).unwrap_or(false),
         deleted_locally: entry.get("deleted_locally").and_then(Value::as_bool).unwrap_or(false),
+        folder_deleted: (|| {
+            let size = u64::try_from(number("folder_deleted_size")?).ok()?;
+            Some(Stamp { size, modified: number("folder_deleted_ms")? })
+        })(),
         video: entry.get("video").and_then(Value::as_bool).unwrap_or(false),
     }
 }
@@ -440,6 +492,10 @@ pub fn shared_of(records: &BTreeMap<String, Record>) -> Value {
             }
             if !r.ancestors.is_empty() {
                 entry.insert("ancestors".into(), json!(r.ancestors));
+            }
+            if let Some(s) = r.folder_deleted {
+                entry.insert("folder_deleted_size".into(), s.size.into());
+                entry.insert("folder_deleted_ms".into(), s.modified.into());
             }
             if r.video {
                 entry.insert("video".into(), true.into());
@@ -479,6 +535,7 @@ mod tests {
             ancestors: Vec::new(),
             identity_pending: false,
             deleted_locally: false,
+            folder_deleted: None,
             video: false,
         };
         (name.to_owned(), record)
@@ -512,34 +569,56 @@ mod tests {
         let notes = |entries: Vec<(String, Record)>| Notes { files: entries.into_iter().collect(), ..Notes::default() };
         // new: named after it, never over a file there
         let mut n = Notes::default();
-        assert_eq!(n.file_for(&listing, "a1", "Bird", "procraft", "1"), Plan::Write("Bird.procraft".into()));
-        assert_eq!(n.file_for(&listing, "a1", "Other", "procraft", "1"), Plan::Write("Other_2.procraft".into()));
+        assert_eq!(n.file_for(&listing, "a1", "Bird", "procraft", "1", false), Plan::Write("Bird.procraft".into()));
+        assert_eq!(n.file_for(&listing, "a1", "Other", "procraft", "1", false), Plan::Write("Other_2.procraft".into()));
         // as it was left, the same here: nothing; changed here: over it
         let mut n = notes(vec![mine("Cat.procraft", (10, 5), "4", "Cat")]);
-        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "4"), Plan::Nothing);
-        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "5"), Plan::Write("Cat.procraft".into()));
+        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "4", false), Plan::Nothing);
+        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "5", false), Plan::Write("Cat.procraft".into()));
         // renamed here: the file renamed
-        let plan = n.file_for(&listing, "a1", "Lion", "procraft", "4");
+        let plan = n.file_for(&listing, "a1", "Lion", "procraft", "4", false);
         assert_eq!(plan, Plan::Rename { from: "Cat.procraft".into(), to: "Lion.procraft".into(), was: "Cat".into() });
         assert_eq!(
-            n.file_for(&listing, "a1", "Stack/Cat", "procraft", "4"),
+            n.file_for(&listing, "a1", "Stack/Cat", "procraft", "4", false),
             Plan::Rename { from: "Cat.procraft".into(), to: "Stack/Cat.procraft".into(), was: "Cat".into() }
         );
         let stacked = [file("Stack/Cat.procraft", 10, 5), file("Cat.procraft", 3, 3)];
         let mut n = notes(vec![mine("Stack/Cat.procraft", (10, 5), "4", "Cat")]);
         assert_eq!(
-            n.file_for(&stacked, "a1", "Cat", "procraft", "4"),
+            n.file_for(&stacked, "a1", "Cat", "procraft", "4", false),
             Plan::Rename { from: "Stack/Cat.procraft".into(), to: "Cat_2.procraft".into(), was: "Cat".into() }
         );
         // written there since (another device): left to come in, unless changed here too
         let mut n = notes(vec![mine("Cat.procraft", (10, 1), "4", "Cat")]);
-        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "4"), Plan::Nothing);
-        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "5"), Plan::Write("Cat_2.procraft".into()));
+        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "4", false), Plan::Nothing);
+        assert_eq!(n.file_for(&listing, "a1", "Cat", "procraft", "5", false), Plan::Write("Cat_2.procraft".into()));
         assert_eq!(n.files["Cat.procraft"].artwork, None, "let go of: no document's now");
-        // gone from there: not put back unless changed here
+    }
+
+    #[test]
+    fn a_file_taken_from_the_folder_is_never_put_back_but_by_a_push() {
+        let listing = [file("Cat.procraft", 10, 5), file("Other.procraft", 3, 3)];
+        let notes = |entries: Vec<(String, Record)>| Notes { files: entries.into_iter().collect(), ..Notes::default() };
+        // gone from there: noted as taken away, never put back — changed here or not
         let mut n = notes(vec![mine("Gone.procraft", (1, 1), "4", "Gone")]);
-        assert_eq!(n.file_for(&listing, "a1", "Gone", "procraft", "4"), Plan::Nothing);
-        assert_eq!(n.file_for(&listing, "a1", "Gone", "procraft", "5"), Plan::Write("Gone_2.procraft".into()));
+        assert_eq!(n.file_for(&listing, "a1", "Gone", "procraft", "4", false), Plan::Nothing);
+        assert!(n.files["Gone.procraft"].folder_deleted.is_some(), "noted as taken away");
+        assert_eq!(n.file_for(&listing, "a1", "Gone", "procraft", "5", false), Plan::Nothing);
+        // its name is free again: no numbered copy minted for it
+        assert!(!n.taken(&listing, "Gone.procraft"));
+        // a Push alone puts it back, under the name it had
+        assert_eq!(n.file_for(&listing, "a1", "Gone", "procraft", "5", true), Plan::Write("Gone.procraft".into()));
+        // (the write done as a Push's keep does it: the record as the file now is, the note gone)
+        let record = Record { stamp: Some(Stamp { size: 1, modified: 9 }), revision: Some("5".into()), ..n.files["Gone.procraft"].clone() };
+        n.files.insert("Gone.procraft".into(), record);
+        // the file there again: the note goes
+        let back = [file("Cat.procraft", 10, 5), file("Other.procraft", 3, 3), file("Gone.procraft", 1, 9)];
+        assert_eq!(n.file_for(&back, "a1", "Gone", "procraft", "5", false), Plan::Nothing);
+        assert!(n.files["Gone.procraft"].folder_deleted.is_none(), "the file is there again");
+        // a note of it read and written with the rest
+        let mut n = notes(vec![mine("Gone.procraft", (1, 1), "4", "Gone")]);
+        let _ = n.file_for(&listing, "a1", "Gone", "procraft", "4", false);
+        assert_eq!(Notes::read(&n.to_json()), n);
     }
 
     #[test]

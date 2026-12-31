@@ -1,7 +1,7 @@
 {
   "id": "iqbalali.sync-files",
   "name": "Sync Files",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "minAppVersion": "0.0.8",
   "api": 1,
   "apps": {

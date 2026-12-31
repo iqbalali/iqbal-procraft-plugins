@@ -59,14 +59,17 @@ const BRING_IN: &str = "bring_in";
 const ACTIVITY: &str = "recent_activity";
 const MOST_ACTIVITY: usize = 10;
 
-/// How long a document waits after its last save, after it is left, at most after its first save
-/// waiting, and before one that was busy is looked at again; milliseconds.
-const SETTLE: u32 = 10_000;
+/// How long a document waits after its last save (a minute, so in-progress work isn't written
+/// constantly), after it is left, at most after its first save waiting, and before one that was
+/// busy is looked at again; milliseconds.
+const SETTLE: u32 = 60_000;
 const LEFT: u32 = 5_000;
 const LONGEST: u32 = 120_000;
 const AGAIN: u32 = 2_000;
 /// How many times a document is tried again when it was busy each time it was looked at.
 const MOST_TRIES: u32 = 30;
+/// How many files at a look have what they hold noted, of notes from before that was kept.
+const DIGEST_BACKFILL: usize = 5;
 /// What a copy brought in beside a document changed on both sides is named after it with, and a
 /// video put there after its document.
 const COPY_NAMED: &str = "from folder";
@@ -347,6 +350,8 @@ struct SyncFiles {
     badge: Option<bool>,
     push_failed: bool,
     delete_failed: bool,
+    /// In a Push now: the one thing that puts a file the folder no longer has back into it.
+    push_now: bool,
     activity: Vec<String>,
 }
 
@@ -457,7 +462,8 @@ impl SyncFiles {
     }
 
     fn refresh_badge(&mut self) {
-        if !self.working(KEEP_ARTWORKS) {
+        // the dot means unpushed changes, a manual mode's as much as an automatic one's
+        if !self.on(FOLDER) {
             self.set_badge(false);
             return;
         }
@@ -485,9 +491,14 @@ impl SyncFiles {
             }) else {
                 return Ok(true);
             };
-            if record.deleted_locally {
-                return Ok(true);
-            }
+        if record.deleted_locally {
+            return Ok(true);
+        }
+        // a file the folder no longer has is put back only by an explicit Push: nothing is
+        // pending for it on its own
+        if record.folder_deleted.is_some() {
+            continue;
+        }
             if record.revision.as_deref() != Some(document.revision.as_str()) {
                 return Ok(true);
             }
@@ -561,14 +572,16 @@ impl SyncFiles {
 
     /// Told what each feature needs, and nothing else: a feature off costs nothing.
     fn subscribe(&self) {
+        // the badge stands for unpushed changes, so the gallery and save events are wanted whenever
+        // a folder is picked, not only when keeping is on (what the badge of manual mode says)
         let wanted = [
-            (events::DOCUMENT_SAVE, KEEP_ARTWORKS),
+            (events::DOCUMENT_SAVE, FOLDER),
             (events::DOCUMENT_CLOSE, KEEP_ARTWORKS),
-            (events::GALLERY_STACK_CHANGE, KEEP_ARTWORKS),
-            (events::GALLERY_DELETE, KEEP_ARTWORKS),
+            (events::GALLERY_STACK_CHANGE, FOLDER),
+            (events::GALLERY_DELETE, FOLDER),
             (events::EXPORT_DONE, KEEP_VIDEOS),
             (events::GALLERY_OPEN, BRING_IN),
-            (events::GALLERY_SHOWN, KEEP_ARTWORKS),
+            (events::GALLERY_SHOWN, FOLDER),
             (events::APP_START, BRING_IN),
         ];
         // (one at a time: an app without one of them never tells it)
@@ -755,6 +768,7 @@ impl SyncFiles {
                     ancestors: self.shared_files.get(&entry.name).map(|r| r.ancestors.clone()).unwrap_or_default(),
                     identity_pending: self.shared_files.get(&entry.name).is_none_or(|r| r.sync_id.is_none()),
                     deleted_locally: false,
+                    folder_deleted: self.shared_files.get(&entry.name).and_then(|r| r.folder_deleted),
                     video: false,
                 },
             );
@@ -1317,9 +1331,10 @@ impl SyncFiles {
         true
     }
 
-    /// Document `id` written there as the file Share makes, if it changed since it last was.
+    /// Document `id` written there as the file Share makes, if it changed since it last was. A
+    /// Push's keep runs however the keeping is set: what the person asked for is done.
     fn keep(&mut self, id: &str) -> Outcome {
-        if !self.working(KEEP_ARTWORKS) {
+        if !self.push_now && !self.working(KEEP_ARTWORKS) {
             return Outcome::Unchanged;
         }
         let document = match gallery::get(id) {
@@ -1416,7 +1431,8 @@ impl SyncFiles {
             Some(folder) => format!("{folder}/{}", document.file_name),
             None => document.file_name.clone(),
         };
-        let (file, named) = match notes.file_for(&listing, id, &base, &document.extension, &document.revision) {
+        let (file, named) =
+            match notes.file_for(&listing, id, &base, &document.extension, &document.revision, self.push_now) {
             Plan::Nothing => {
                 if notes != read && !self.keep_notes(&notes) {
                     return Outcome::Failed;
@@ -1489,6 +1505,7 @@ impl SyncFiles {
                     ancestors,
                     identity_pending: false,
                     deleted_locally: false,
+                    folder_deleted: None,
                     video: false,
                 };
                 // (what the export says of itself is the file's name alone: the record is kept by
@@ -1562,6 +1579,10 @@ impl SyncFiles {
         else {
             return false;
         };
+        // a file noted taken away from the folder isn't skipped: a Push is what puts it back
+        if record.folder_deleted.is_some() {
+            return false;
+        }
         if record.revision.as_deref() != Some(document.revision.as_str())
             || record.named.as_deref() != Some(document.file_name.as_str())
         {
@@ -1584,9 +1605,9 @@ impl SyncFiles {
     /// document of the gallery's looked at — only what changed written, as a keep is, the notes
     /// with it. What a Pull was holding back is let go (the folder is as the gallery is now).
     fn push(&mut self) {
-        if !self.working(KEEP_ARTWORKS) {
+        if !self.on(FOLDER) {
             self.push_failed = false;
-            let _ = ui::notice("Choose a sync folder and enable keeping artworks before pushing.");
+            let _ = ui::notice("Choose a sync folder before pushing.");
             return;
         }
         self.pending = None;
@@ -1600,6 +1621,7 @@ impl SyncFiles {
             for timer in one.settle.iter().chain(&one.others) {
                 let _ = timers::cancel(*timer);
             }
+            self.push_now = true;
             match self.keep(&one.document) {
                 Outcome::NotNow => {
                     if self.retry(one) { busy += 1 } else { failed += 1 }
@@ -1608,6 +1630,7 @@ impl SyncFiles {
                 Outcome::Changed => changed += 1,
                 Outcome::Unchanged => unchanged += 1,
             }
+            self.push_now = false;
         }
         let documents = match gallery::list() {
             Ok(documents) => documents,
@@ -1646,6 +1669,7 @@ impl SyncFiles {
                 unchanged += 1;
                 continue;
             }
+            self.push_now = true;
             match self.keep(&document.document) {
                 Outcome::NotNow => {
                     if self.retry(Waiting {
@@ -1659,6 +1683,7 @@ impl SyncFiles {
                 Outcome::Changed => changed += 1,
                 Outcome::Unchanged => unchanged += 1,
             }
+            self.push_now = false;
         }
         let (deleted, conflicts, delete_failed) = self.remove_deleted(None);
         let stack_delete_failed = self.note_deleted_stacks(None);
@@ -1832,6 +1857,7 @@ impl SyncFiles {
         // what a first Pull would replace of the gallery's, said and held
         let mut holding: Vec<PendingReplacement> = Vec::new();
         let (mut added, mut updated, mut copies) = (0u32, 0u32, 0u32);
+        let mut backfilled = 0usize;
         for entry in theirs {
             let record = notes.files.get(&entry.name).or_else(|| self.shared_files.get(&entry.name));
             let possible = deletions.iter().filter(|deletion| {
@@ -1857,6 +1883,16 @@ impl SyncFiles {
                 continue;
             }
             if notes.unchanged(entry) {
+                // a note from before what it holds was noted: what the file holds noted now,
+                // while the two are known to be the same — a few at a look, not all of them
+                if backfilled < DIGEST_BACKFILL && notes.files.get(&entry.name).is_some_and(|r| r.digest.is_none()) {
+                    let digest = self.digest_of_file(&entry.name);
+                    if let (Some(digest), Some(record)) = (digest, notes.files.get_mut(&entry.name)) {
+                        record.digest = Some(digest);
+                        self.share(&entry.name, record);
+                        backfilled += 1;
+                    }
+                }
                 continue;
             }
             if self.retouched(&mut notes, entry) {
@@ -1902,6 +1938,18 @@ impl SyncFiles {
                     Err(e) if e.code == "busy" => (beside(old), Brought::Copy),
                     made => (made.map(|new| self.brought_record(entry, &new)), Brought::Updated),
                 },
+                // changed since the two were the same, as it may seem — but what the document
+                // holds is what the file there holds (saved again as it was, say): it comes in
+                // over the gallery's copy, not beside it as a copy
+                (Some(old), false) if !old.open && self.document_digest(&old.document).is_some_and(|digest| {
+                    self.digest_of_file(&entry.name) == Some(digest)
+                }) =>
+                {
+                    match gallery::import(&from, Placing::Replace(&old.document), None) {
+                        Err(e) if e.code == "busy" => (beside(old), Brought::Copy),
+                        made => (made.map(|new| self.brought_record(entry, &new)), Brought::Updated),
+                    }
+                }
                 (Some(old), false) => (beside(old), Brought::Copy),
                 // one the gallery doesn't have — or one it has, changed on both sides since the
                 // devices shared of it (its note went with its folder picked again, say): both
@@ -2231,7 +2279,25 @@ impl SyncFiles {
             ancestors: shared.map(|record| record.ancestors.clone()).unwrap_or_default(),
             identity_pending: shared.is_none_or(|record| record.sync_id.is_none()),
             deleted_locally: false,
+            folder_deleted: None,
             video: false,
+        }
+    }
+
+    /// Of the document `id`: 64 bits of what it holds — exported of its own a moment, hashed, the
+    /// copy gone. None where it can't be told (busy, out of reach). This is what tells a document
+    /// saved again as it was from one changed: its being saved isn't what it holds.
+    fn document_digest(&self, id: &str) -> Option<u64> {
+        let file = format!(".digest-{id}");
+        let written = procraft_plugin::document::export(Some(id), &Place::Own(file.clone())).ok()?;
+        let bytes = files::read(&file).ok();
+        let _ = files::delete(&file);
+        match bytes {
+            Some(bytes) if written.size == bytes.len() as u64 => Some(notes::digest_of(&bytes)),
+            _ => {
+                log(LogLevel::Warning, &format!("digesting the document {id}"));
+                None
+            }
         }
     }
 
@@ -2399,11 +2465,11 @@ impl Plugin for SyncFiles {
         }
         self.settings.insert(key.to_owned(), value);
         self.subscribe();
-        if !self.working(KEEP_ARTWORKS) {
+        if !self.on(FOLDER) {
             self.push_failed = false;
             self.delete_failed = false;
             self.set_badge(false);
-        } else if key == DELETE_FROM_FOLDER {
+        } else {
             self.refresh_badge();
         }
     }

@@ -50,5 +50,5 @@ it can be again.
 
 ```sh
 rustup target add wasm32-unknown-unknown
-python ../procraft/tools/pack_plugin_v2.py . --out ../dist
+python ../../procraft/tools/pack_plugin_v2.py . --out ../dist
 ```
