@@ -9,4 +9,5 @@ picker; run **White-out** again after choosing the brush. If the current brush i
 one you want, choose a different brush first so that a brush change is registered.
 
 The commands appear on the plugin card and in Actions > Canvas, and in QuickMenu on supported
-app versions. Text presets and full automatic recall of text properties are not implemented.
+app versions. **Apply text style** takes a kept text preset onto the text under where the
+QuickMenu was opened; presets are kept in the app itself (Save in the text style sheet).

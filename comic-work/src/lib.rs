@@ -1,15 +1,21 @@
+//! Comic Work, a plugin for the Craft apps: it fills what is selected white, on a layer of the
+//! white-out's own, ready for a comic page's balloons to be cleaned up; and applies a text style
+//! kept in the app to the tapped text.
+//!
+//! The white-out fill sits beside Color Fill in the selection tool's options: it finds or makes
+//! the `balloon-white-out` layer, selects it, and fills the selection white through the app's own
+//! fill (one undo step, as Color Fill fills and lets go of the selection).
+
 use procraft_plugin::serde_json::{Value, json};
-use procraft_plugin::{Error, Plugin, Result, call, commands, events, storage, ui};
+use procraft_plugin::{Error, Plugin, Result, call, commands, ui};
 use ui::Place;
 
-const BRUSH: &str = "white_out_brush";
-const BRUSH_CHANGE: &str = "brush.change";
 const LAYER: &str = "balloon-white-out";
+/// The fill's icon, drawn on the icons' 24-unit grid: a swatch with its white centre showing.
+const FILL_ICON: &str = "M2 2h20v20H2z M6 6h12v12H6z M10 10h4v4h-4z";
 
 #[derive(Default)]
-struct ComicWork {
-    picking: bool,
-}
+struct ComicWork;
 
 fn bad_reply(message: &str) -> Error {
     Error { code: "bad_reply".into(), message: message.into() }
@@ -33,31 +39,9 @@ fn select_layer(id: u64) -> Result<()> {
 }
 
 impl ComicWork {
-    fn pick_brush(&mut self) -> Result<()> {
-        events::subscribe(&[BRUSH_CHANGE])?;
-        self.picking = true;
-        ui::notice("Choose your white-out brush in the brush library.")
-    }
-
-    fn remember_brush(&mut self) -> Result<()> {
-        let brush = call("brush.get", &Value::Null)?;
-        let key = brush.get("brush").and_then(Value::as_i64).ok_or_else(|| bad_reply("Brush has no key."))?;
-        let name = brush.get("name").and_then(Value::as_str).ok_or_else(|| bad_reply("Brush has no name."))?;
-        storage::set(BRUSH, json!({ "key": key, "name": name }))?;
-        events::unsubscribe(&[BRUSH_CHANGE])?;
-        self.picking = false;
-        ui::notice(&format!("White-out brush: {name}"))
-    }
-
-    fn prepare(&mut self) -> Result<()> {
-        let saved = storage::get(BRUSH)?;
-        let key = match saved {
-            None => {
-                self.pick_brush()?;
-                return Ok(());
-            }
-            Some(brush) => brush.get("key").and_then(Value::as_i64).ok_or_else(|| bad_reply("Saved brush has no key."))?,
-        };
+    /// White-out fill: the white-out layer found or made and selected, what is selected filled
+    /// white on it, as Color Fill fills (one undo step, the selection ended).
+    fn white_out(&self) -> Result<()> {
         let layers = call("layers.list", &Value::Null)?;
         let layers = layers.as_array().ok_or_else(|| bad_reply("Invalid layers list."))?;
         let layer = layers.iter().find(|layer| layer.get("name").and_then(Value::as_str) == Some(LAYER));
@@ -74,12 +58,11 @@ impl ComicWork {
                 .get("id").and_then(Value::as_u64).ok_or_else(|| bad_reply("New layer has no id."))?,
         };
         select_layer(id)?;
-        call("colour.set", &json!({ "rgb": 0xffffff }))?;
-        call("tool.set", &json!({ "tool": "paint" }))?;
-        match call("brushes.choose", &json!({ "brush": key })) {
-            Err(error) if error.code == "not_found" => ui::notice("White-out brush is missing. Choose it again."),
-            Err(error) => Err(error),
-            Ok(_) => Ok(()),
+        match call("fill.selection", &json!({ "colour": 0xffffff })) {
+            Err(error) if error.code == "refused" => {
+                ui::notice("Select something first, then fill it white.")
+            }
+            other => other.map(|_| ()),
         }
     }
 
@@ -122,13 +105,17 @@ impl ComicWork {
 
 impl Plugin for ComicWork {
     fn start(&mut self) -> Result<()> {
-        for (command, label) in
-            [("prepare", "White-out"), ("pick-brush", "Choose white-out brush"), ("apply-preset", "Apply text style")]
+        for (command, label, place, icon) in
+            [("white-out", "White-out Fill", Place::Selection, Some(FILL_ICON)), ("apply-preset", "Apply text style", Place::Canvas, None)]
         {
             commands::register(command, label)?;
-            let place = if command == "apply-preset" { Place::Canvas } else { Place::Card };
-            ui::menu_item(&format!("{command}_item").replace('-', "_"), label, command, place)?;
-            match call("ui.quickmenu_item", &json!({ "id": command.replace('-', "_"), "label": label, "command": command })) {
+            // a row's id, of lowercase letters, digits and _
+            let id = command.replace('-', "_");
+            match icon {
+                Some(icon) => ui::menu_item_icon(&id, label, command, place, icon)?,
+                None => ui::menu_item(&id, label, command, place)?,
+            }
+            match call("ui.quickmenu_item", &json!({ "id": id, "label": label, "command": command })) {
                 Err(error) if error.code == "unknown_method" || error.code == "unsupported" => {}
                 Err(error) => return Err(error),
                 Ok(_) => {}
@@ -139,18 +126,11 @@ impl Plugin for ComicWork {
 
     fn command(&mut self, name: &str, args: Value) {
         let result = match name {
-            "prepare" => self.prepare(),
-            "pick-brush" => self.pick_brush(),
+            "white-out" => self.white_out(),
             "apply-preset" => self.apply_preset(&args),
             _ => return,
         };
         report(result);
-    }
-
-    fn event(&mut self, event: &str, _fields: Value) {
-        if event == BRUSH_CHANGE && self.picking {
-            report(self.remember_brush());
-        }
     }
 }
 

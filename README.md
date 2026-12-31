@@ -68,5 +68,5 @@ safe.
 - **Sync Files** (`sync-files/`) — your artworks and exports kept in a folder you pick, in step
   across your devices (a folder a sync app carries), stacks as folders of their own, and what
   changed there brought into the gallery. Built for ProCraft and ToonCraft from one manifest.
-- **Comic Work** (`comic-work/`) — prepares a white-out paint layer and recalls a chosen brush.
-  Text presets and full last-used text settings are not implemented yet.
+- **Comic Work** (`comic-work/`) — prepares a white-out paint layer and recalls a chosen brush,
+  and applies a text preset kept in the app to the tapped text.
