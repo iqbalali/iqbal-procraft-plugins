@@ -286,7 +286,7 @@ impl PageManager {
             }
             if doc.name == UNTITLED && !self.order.numbered(stack, id) && self.set_name_ok {
                 let next = self.order.next_number(stack);
-                match app::method("app.canvas.set_name", &json!({ "name": next })) {
+                match app::method("canvas.set_name", &json!({ "name": next })) {
                     Ok(_) => named = next,
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }

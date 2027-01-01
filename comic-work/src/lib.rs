@@ -233,7 +233,7 @@ impl ComicWork {
                 .collect();
             if doc.name == UNTITLED && number::any_numbered(&others) && self.set_name_ok {
                 let next = number::next_number(&others);
-                match app::method("app.canvas.set_name", &json!({ "name": next })) {
+                match app::method("canvas.set_name", &json!({ "name": next })) {
                     Ok(_) => named = next,
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }
