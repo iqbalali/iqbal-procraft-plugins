@@ -11,8 +11,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 # the neutral interface (craft@1, craft_*): one file for every app its manifest names
-# the neutral interface (craft@1, craft_*): one file for every app its manifest names
-procraft-plugin = { path = "../../../Code/procraft/sdk/procraft-plugin", features = ["craft"] }
+procraft-plugin = { path = "../../procraft/sdk/procraft-plugin", features = ["craft"] }
 
 # Not a member of the app's workspace, and linked into nothing: it builds to a module of its own.
 [workspace]
