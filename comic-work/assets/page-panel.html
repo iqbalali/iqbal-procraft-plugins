@@ -99,10 +99,12 @@ function arrive(d) {
   if (box) { box.innerHTML = ""; const img = new Image(); img.src = thumbs[d.id]; box.appendChild(img); }
 }
 
-// the slider's most: as wide as the row it sits in (the grid's width, its padding aside) — at it,
-// one thumbnail fills the whole width and the rest reflow under it
+// the slider's most: as wide as the row it sits in (the grid's own width — the page's padding and
+// its scrollbar aside) — at it, one thumbnail fills the whole width and the rest reflow under it
 function setMost() {
-  const most = Math.max(48, Math.floor((main.clientWidth - 16) / 8) * 8);
+  const g = $("grid");
+  const wide = (g && g.clientWidth) || (main.clientWidth - 20);
+  const most = Math.max(48, Math.floor(wide / 8) * 8);
   $("tsize").max = String(most);
   if (S && +$("tsize").value > most) { $("tsize").value = String(most); $("tsize").dispatchEvent(new Event("input")); }
 }
@@ -164,6 +166,40 @@ $("refresh").addEventListener("click", () => post({ t: "refresh" }));
 $("number").addEventListener("click", () => post({ t: "number" }));
 $("tsize").addEventListener("input", (e) => document.documentElement.style.setProperty("--tw", e.target.value + "px"));
 $("tsize").addEventListener("change", (e) => post({ t: "thumbsize", v: +e.target.value }));
+
+// pinch on the grid: two fingers spread or squeezed resize the thumbnails live, as the slider does;
+// on letting go the size is kept and the slider follows
+const pinch = { on: false, start: 0, dist: 0, thumb: 96 };
+function pinchMost() {
+  const g = $("grid");
+  return Math.max(48, Math.floor(((g && g.clientWidth) || (main.clientWidth - 20)) / 8) * 8);
+}
+function setThumb(v) {
+  const most = pinchMost();
+  const t = Math.min(most, Math.max(48, Math.round(v / 8) * 8));
+  $("tsize").max = String(most);
+  document.documentElement.style.setProperty("--tw", t + "px");
+  $("tsize").value = t;
+  return t;
+}
+main.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 2) return;
+  pinch.on = true;
+  pinch.start = S ? S.thumb : 96;
+  pinch.dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+}, { passive: true });
+main.addEventListener("touchmove", (e) => {
+  if (!pinch.on || e.touches.length !== 2) return;
+  e.preventDefault();
+  const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  if (pinch.dist > 0) pinch.thumb = setThumb(pinch.start * (dist / pinch.dist));
+}, { passive: false });
+main.addEventListener("touchend", (e) => {
+  if (!pinch.on || e.touches.length > 0) return;
+  pinch.on = false;
+  if (S) S.thumb = pinch.thumb;
+  post({ t: "thumbsize", v: pinch.thumb });
+});
 
 render();
 </script>
