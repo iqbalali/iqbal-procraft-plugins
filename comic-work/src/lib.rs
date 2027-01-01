@@ -45,8 +45,13 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use ui::Place;
 
 const LAYER: &str = "balloon-white-out";
-/// The fill's icon, drawn on the icons' 24-unit grid: a swatch with its white centre showing.
-const FILL_ICON: &str = "M2 2h20v20H2z M6 6h12v12H6z M10 10h4v4h-4z";
+/// The fill's icon, drawn on the icons' 24-unit grid: a paint bucket tipped to pour, its empty
+/// middle showing and one drip falling beside its lip.
+const FILL_ICON: &str = "M16.56 8.94 L7.62 0 L6.21 1.41 L8.59 3.79 L3.44 8.94 C2.85 9.53 2.85 10.48 \
+    3.44 11.06 L8.94 16.56 C9.23 16.85 9.62 17 10 17 C10.38 17 10.77 16.85 11.06 16.56 L16.56 11.06 \
+    C17.15 10.48 17.15 9.53 16.56 8.94 Z M5.21 10 L10 5.21 L14.79 10 L5.21 10 Z \
+    M19 11.5 C19 11.5 17 13.67 17 15.5 C17 16.6 17.9 17.5 19 17.5 C20.1 17.5 21 16.6 21 15.5 \
+    C21 13.67 19 11.5 19 11.5 Z";
 /// Its panel, the page it shows, and the app's name for an artwork it hasn't named.
 const PANEL: &str = "pages";
 const HTML: &str = "page-panel.html";
