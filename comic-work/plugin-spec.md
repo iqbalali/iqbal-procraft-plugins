@@ -48,11 +48,11 @@ src/number.rs         // names as numbers, the next number, a batch's renames (u
   what they would be are left out (the app's empty-name rule keeps a rename from clobbering a page
   rightly named besides). A page the app can't reach (`not_found`, or `busy`: the page open, being
   written) is answered with a notice, and the rest of the batch still applies.
-- **Number new pages** (its card's switch, off at first): the first save of an artwork the gallery
+- **Number new pages**: the first save of an artwork the gallery
   doesn't have yet, put in a stack that has numbered pages among it, is named one past the highest
   number there through `app.canvas.set_name` while it is still open — one undo-able step, and its
   file follows. A page the person named, and a loose page, keep their names; nothing is ever
-  renamed again.
+  renamed again. Always on: no setting.
 
 ## Tests
 

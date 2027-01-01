@@ -13,7 +13,7 @@
 //!   leaving out the pages already named what they would be (the app's own empty-name rule keeps a
 //!   rename from clobbering a page rightly named; one it can't reach — gone, or being written — is
 //!   said and the rest carry on).
-//! - **Number new pages** (its card's switch, off at first): the first save of an artwork the
+//! - **Number new pages**: the first save of an artwork the
 //!   gallery doesn't have yet, put in a stack that has numbered pages among it, is named one past
 //!   the highest number there (`001`, `002`, ...) — instead of Untitled — while it is still open
 //!   (`app.canvas.set_name`), so the name is one undo-able step and its file follows. A page the
@@ -43,7 +43,6 @@ const FILL_ICON: &str = "M14.32 12.09 L9.85 7.62 L9.14 8.33 L10.33 9.52 L7.76 12
     M15.54 13.38 C15.54 13.38 14.54 14.46 14.54 15.38 C14.54 15.93 14.99 16.38 15.54 16.38 \
     C16.09 16.38 16.54 15.93 16.54 15.38 C16.54 14.46 15.54 13.38 15.54 13.38 Z";
 /// The app's name for an artwork it hasn't named.
-const NUMBER_NEW: &str = "number_new";
 const UNTITLED: &str = "Untitled Artwork";
 /// What a page just saved that the gallery doesn't list yet is tried again after, and how many times.
 const AGAIN: u32 = 1_000;
@@ -53,8 +52,6 @@ const KEPT_SEEN: &str = "seen";
 
 #[derive(Default)]
 struct ComicWork {
-    /// Its card's switch: new pages numbered as they are made.
-    on_number: bool,
     /// Whether this app answers `app.canvas.set_name` (asked once as it starts).
     set_name_ok: bool,
     /// The order of every stack's pages, as the gallery has them.
@@ -153,10 +150,6 @@ impl ComicWork {
             Some(n) => ui::notice(&format!("Text style applied. {} more kept: ask for one by its name.", n)),
             None => ui::notice("Text style applied."),
         }
-    }
-
-    fn on(&self, key: &str) -> bool {
-        ui::setting_values().ok().and_then(|s| s.get(key).and_then(Value::as_bool)) == Some(true)
     }
 
     fn kept<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
@@ -315,9 +308,7 @@ impl Plugin for ComicWork {
                 Ok(_) => {}
             }
         }
-        self.on_number = self.on(NUMBER_NEW);
-        if let Some(seen) = self.kept::<Vec<String>>(KEPT_SEEN) {
-            self.seen = seen.into_iter().collect();
+        if let Some(seen) = self.kept::<Vec<String>>(KEPT_SEEN) {            self.seen = seen.into_iter().collect();
         }
         self.probe_set_name();
         // the gallery's overflow row: said softly, as an app without the place would rather not
@@ -326,13 +317,7 @@ impl Plugin for ComicWork {
         if let Err(e) = ui::menu_item("renumber_pages", "Renumber pages", "renumber-pages", Place::Gallery) {
             log(LogLevel::Warning, &format!("registering Renumber pages in the gallery: {e}"));
         }
-        ui::settings(&[
-            ui::Setting::switch(NUMBER_NEW, "Number new pages", false),
-        ])?;
-        let mut told = vec![events::GALLERY_OPEN];
-        if self.on_number {
-            told.push(events::DOCUMENT_SAVE);
-        }
+        let told = vec![events::GALLERY_OPEN, events::DOCUMENT_SAVE];
         events::subscribe(&told)?;
         self.sync();
         self.keep_seen();
@@ -353,7 +338,6 @@ impl Plugin for ComicWork {
         match event {
             events::DOCUMENT_SAVE => {
                 if let Some(id) = fields.get("document").and_then(Value::as_str)
-                    && self.on_number
                     && !self.seen.contains(id)
                 {
                     self.seen.insert(id.to_owned());
@@ -370,25 +354,6 @@ impl Plugin for ComicWork {
                 }
             }
             _ => {}
-        }
-    }
-
-    fn setting(&mut self, key: &str, _value: Value) {
-        if key != NUMBER_NEW {
-            return;
-        }
-        let on = self.on(NUMBER_NEW);
-        if on == self.on_number {
-            return;
-        }
-        self.on_number = on;
-        let told = if on {
-            events::subscribe(&[events::DOCUMENT_SAVE])
-        } else {
-            events::unsubscribe(&[events::DOCUMENT_SAVE])
-        };
-        if let Err(e) = told {
-            log(LogLevel::Warning, &format!("telling the app about the switch: {e}"));
         }
     }
 

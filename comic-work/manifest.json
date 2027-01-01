@@ -1,22 +1,11 @@
 {
   "id": "iqbalali.comic-work",
   "name": "Comic Work",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "minAppVersion": "0.0.10",
   "api": 1,
   "author": "Iqbal Ali",
   "authorUrl": "https://github.com/iqbalali",
   "repo": "iqbalali/procraft-comic-work",
-  "description": "Numbers the pages of your stacks as they are made, and numbers a stack's pages at once.",
-  "controls": [
-    {
-      "key": "number_new",
-      "type": "feature",
-      "label": "Number new pages",
-      "description": "A new artwork saved into a stack that has numbered pages among it is named 001, 002, ... one past the highest number there. Loose artworks, and ones you had named, keep their names.",
-      "hooks": [
-        "artwork_saved"
-      ]
-    }
-  ]
+  "description": "Numbers the pages of your stacks as they are made, and numbers a stack's pages at once."
 }
