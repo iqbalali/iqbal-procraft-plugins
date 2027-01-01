@@ -45,13 +45,15 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use ui::Place;
 
 const LAYER: &str = "balloon-white-out";
-/// The fill's icon, drawn on the icons' 24-unit grid: a paint bucket tipped to pour, its empty
-/// middle showing and one drip falling beside its lip.
-const FILL_ICON: &str = "M16.56 8.94 L7.62 0 L6.21 1.41 L8.59 3.79 L3.44 8.94 C2.85 9.53 2.85 10.48 \
-    3.44 11.06 L8.94 16.56 C9.23 16.85 9.62 17 10 17 C10.38 17 10.77 16.85 11.06 16.56 L16.56 11.06 \
-    C17.15 10.48 17.15 9.53 16.56 8.94 Z M5.21 10 L10 5.21 L14.79 10 L5.21 10 Z \
-    M19 11.5 C19 11.5 17 13.67 17 15.5 C17 16.6 17.9 17.5 19 17.5 C20.1 17.5 21 16.6 21 15.5 \
-    C21 13.67 19 11.5 19 11.5 Z";
+/// The fill's icon, drawn on the icons' 24-unit grid at about half of it, as the app's own row
+/// icons carry padding in their larger grid: a paint bucket tipped to pour, its empty middle
+/// showing and one drip falling beside its lip.
+const FILL_ICON: &str = "M14.32 12.09 L9.85 7.62 L9.14 8.33 L10.33 9.52 L7.76 12.09 \
+    C7.46 12.39 7.46 12.87 7.76 13.16 L10.51 15.9 C10.65 16.05 10.85 16.12 11.04 16.12 \
+    C11.23 16.12 11.42 16.05 11.57 15.9 L14.32 13.16 C14.61 12.87 14.61 12.39 14.32 12.09 Z \
+    M8.64 12.62 L11.04 10.23 L13.43 12.62 L8.64 12.62 Z \
+    M15.54 13.38 C15.54 13.38 14.54 14.46 14.54 15.38 C14.54 15.93 14.99 16.38 15.54 16.38 \
+    C16.09 16.38 16.54 15.93 16.54 15.38 C16.54 14.46 15.54 13.38 15.54 13.38 Z";
 /// Its panel, the page it shows, and the app's name for an artwork it hasn't named.
 const PANEL: &str = "pages";
 const HTML: &str = "page-panel.html";
