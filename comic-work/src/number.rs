@@ -29,9 +29,9 @@ pub fn next_number(names: &[&str]) -> String {
     numbered(names.iter().filter_map(|n| number_of(n)).max().unwrap_or(0) + 1)
 }
 
-/// Whether every one of the names is a bare number.
-pub fn all_numbered(names: &[&str]) -> bool {
-    !names.is_empty() && names.iter().all(|n| number_of(n).is_some())
+/// Whether any one of the names is a bare number.
+pub fn any_numbered(names: &[&str]) -> bool {
+    names.iter().any(|n| number_of(n).is_some())
 }
 
 /// A rename to make in a batch: the page at `at` (where it sits in the gallery's order) named
@@ -87,11 +87,11 @@ mod tests {
     }
 
     #[test]
-    fn all_numbered_says_whether_every_name_is_a_number() {
-        assert!(all_numbered(&["001", "002"]));
-        assert!(all_numbered(&["1000"]));
-        assert!(!all_numbered(&[]), "nothing isn't every page numbered");
-        assert!(!all_numbered(&["001", "Frontispiece"]));
+    fn any_numbered_says_whether_a_name_is_a_number() {
+        assert!(any_numbered(&["001", "002"]));
+        assert!(any_numbered(&["Cover art", "002"]), "one numbered page is enough");
+        assert!(!any_numbered(&[]));
+        assert!(!any_numbered(&["Cover art", "Frontispiece"]));
     }
 
     #[test]

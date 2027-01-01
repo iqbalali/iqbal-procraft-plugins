@@ -1,47 +1,35 @@
 //! Comic Work, a plugin for the Craft apps: it fills what is selected white, on a layer of the
 //! white-out's own, ready for a comic page's balloons to be cleaned up; applies a text style kept
 //! in the app to the tapped text; and numbers the pages of a stack — as they are made, or all at
-//! once — showing them in a side panel of thumbnails. Everything is its own work, through the
-//! app's generic methods (`docs/plugins/v2.md`).
+//! once. Everything is its own work, through the app's generic methods (`docs/plugins/v2.md`).
 //!
 //! - **White-out fill** (beside Color Fill in the selection tool's options): it finds or makes the
 //!   `balloon-white-out` layer, selects it, and fills the selection white through the app's own
 //!   fill (one undo step, as Color Fill fills and lets go of the selection).
 //! - **Apply text style**: the style kept under a preset, taken onto the text under where the
 //!   QuickMenu was opened — its letters, its place and its size stay.
-//! - **The gallery panel** (in the Actions panel's Canvas tab): a panel of the plugin's own page,
-//!   shown where the app shows its panels, at the right of the screen, 360 points wide and as tall
-//!   as it may be. It shows a stack's pages as a gallery of thumbnails — each page's picture, as
-//!   the app's own gallery shows it, got by having the page's package written into the plugin's own
-//!   folder, unpacked, and its preview PNG read out (`QuickLook/Thumbnail.png`), kept by page and
-//!   revision. The stack is picked in the header; a refresh button reads the gallery again, and the
-//!   gallery being opened does the same. A slider in the footer makes the thumbnails bigger and
-//!   smaller, never wider than the panel.
-//! - **Number pages** (in the footer): the stack shown has its pages named `001`, `002`, ... in
-//!   the gallery's order, through the app's `gallery.rename`, leaving out the pages already named
-//!   what they would be (the app's own empty-name rule keeps a rename from clobbering a page
-//!   rightly named; one it can't reach — gone, or being written — is said and the rest carry on).
+//! - **Number pages** (in the gallery's overflow): the stack the overflow was opened on has its
+//!   pages named `001`, `002`, ... in the gallery's order, through the app's `gallery.rename`,
+//!   leaving out the pages already named what they would be (the app's own empty-name rule keeps a
+//!   rename from clobbering a page rightly named; one it can't reach — gone, or being written — is
+//!   said and the rest carry on).
 //! - **Number new pages** (its card's switch, off at first): the first save of an artwork the
-//!   gallery doesn't have yet, put in a stack whose pages all have numbers, is named one past the
-//!   highest number there (`001`, `002`, ...) — instead of Untitled — while it is still open
+//!   gallery doesn't have yet, put in a stack that has numbered pages among it, is named one past
+//!   the highest number there (`001`, `002`, ...) — instead of Untitled — while it is still open
 //!   (`app.canvas.set_name`), so the name is one undo-able step and its file follows. A page the
 //!   person named, and a loose page, keep their names. Nothing is ever renamed again.
 //!
-//! The gallery's order is the one order: the panel takes it whole at every read (`sync`), and
+//! The gallery's order is the one order: numbering takes it whole at every read (`sync`), and
 //! nothing of the order is kept in the plugin's storage.
 
 mod number;
 mod order;
-mod thumbs;
 
 use order::{AsListed, Order};
 use procraft_plugin::serde_json::{self, Value, json};
-use procraft_plugin::{
-    Error, LogLevel, Plugin, Result, app, base64, call, commands, events, gallery, storage, timers,
-    ui,
-};
+use procraft_plugin::{Error, LogLevel, Plugin, Result, app, call, commands, events, gallery, storage, ui};
 use serde::de::DeserializeOwned;
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeSet};
 use ui::Place;
 
 const LAYER: &str = "balloon-white-out";
@@ -54,27 +42,14 @@ const FILL_ICON: &str = "M14.32 12.09 L9.85 7.62 L9.14 8.33 L10.33 9.52 L7.76 12
     M8.64 12.62 L11.04 10.23 L13.43 12.62 L8.64 12.62 Z \
     M15.54 13.38 C15.54 13.38 14.54 14.46 14.54 15.38 C14.54 15.93 14.99 16.38 15.54 16.38 \
     C16.09 16.38 16.54 15.93 16.54 15.38 C16.54 14.46 15.54 13.38 15.54 13.38 Z";
-/// Its panel, the page it shows, and the app's name for an artwork it hasn't named.
-const PANEL: &str = "pages";
-const HTML: &str = "page-panel.html";
+/// The app's name for an artwork it hasn't named.
 const NUMBER_NEW: &str = "number_new";
 const UNTITLED: &str = "Untitled Artwork";
 /// What a page just saved that the gallery doesn't list yet is tried again after, and how many times.
 const AGAIN: u32 = 1_000;
 const MOST_TRIES: u32 = 5;
-/// How long a thumbnail waits after the one before it, milliseconds; and how much base64 a post
-/// carries (the app's own cap for a post is 256 KB).
-const TICK: u32 = 250;
-const CHUNK: usize = 150_000;
-/// The panel's width in points, and how tall it is shown (the app keeps it to what fits); a
-/// thumbnail's size, and its least.
-const PANEL_WIDTH: f32 = 360.0;
-const FULL_HEIGHT: f32 = 2000.0;
-const START_THUMB: u32 = 96;
-const LEAST_THUMB: u32 = 48;
 /// What is kept in storage, by key.
 const KEPT_SEEN: &str = "seen";
-const KEPT_UI: &str = "ui";
 
 #[derive(Default)]
 struct ComicWork {
@@ -82,21 +57,10 @@ struct ComicWork {
     on_number: bool,
     /// Whether this app answers `app.canvas.set_name` (asked once as it starts).
     set_name_ok: bool,
-    /// The order of every stack's pages, as the gallery has them and the panel shows them.
+    /// The order of every stack's pages, as the gallery has them.
     order: Order,
     /// Every page the gallery has had, so a new page's first save is known from a later save.
     seen: BTreeSet<String>,
-    /// Each page's revision as it was last seen: the thumbnail's cache is named after it.
-    revisions: BTreeMap<String, String>,
-    /// The panel: whether it shows, how big a thumbnail, which stack shows.
-    shown: bool,
-    thumb: u32,
-    current: Option<String>,
-    /// Thumbnails wanted, in the order the panel shows them: one is made a tick. Which were sent
-    /// since the page last came up.
-    queue: VecDeque<String>,
-    sent: BTreeSet<String>,
-    worker: Option<u64>,
     /// A page just saved that the gallery doesn't list yet: tried again before long.
     retry: Option<(String, u32)>,
     retry_timer: Option<u64>,
@@ -206,12 +170,6 @@ impl ComicWork {
         }
     }
 
-    fn keep_ui(&self) {
-        if let Err(e) = storage::set(KEPT_UI, json!({ "thumb": self.thumb, "stack": self.current, "shown": self.shown })) {
-            log(LogLevel::Warning, &format!("keeping the panel's look: {e}"));
-        }
-    }
-
     /// Whether this app answers `app.canvas.set_name`: asked once, of what `app.api` lists.
     fn probe_set_name(&mut self) {
         self.set_name_ok = app::api().ok().is_some_and(|api| {
@@ -234,124 +192,17 @@ impl ComicWork {
             .collect();
         for d in &documents {
             self.seen.insert(d.document.clone());
-            self.revisions.insert(d.document.clone(), d.revision.clone());
         }
         self.seen.retain(|id| documents.iter().any(|d| &d.document == id));
-        self.revisions.retain(|id, _| documents.iter().any(|d| &d.document == id));
         self.order.sync(&listed)
-    }
-
-    /// The panel brought up to date: the gallery read, what was seen kept if it changed, the page
-    /// told what to show, and the thumbnails it hasn't got queued, one a tick.
-    fn refresh(&mut self) {
-        if self.sync() {
-            self.keep_seen();
-        }
-        if !self.shown {
-            return;
-        }
-        let Ok(documents) = gallery::list() else { return };
-        let mut stacks: Vec<String> = Vec::new();
-        for d in &documents {
-            if let Some(stack) = d.stack.as_deref()
-                && !stacks.iter().any(|s| s == stack)
-            {
-                stacks.push(stack.to_owned());
-            }
-        }
-        let open = documents.iter().find(|d| d.open).and_then(|d| d.stack.clone());
-        if self.current.as_ref().is_none_or(|now| !stacks.iter().any(|s| s == now)) {
-            self.current = open.or_else(|| stacks.first().cloned());
-            self.keep_ui();
-        }
-        let pages: Vec<order::Page> =
-            self.current.as_deref().and_then(|stack| self.order.stack(stack)).unwrap_or(&[]).to_vec();
-        let cached = thumbs::have();
-        let payload = json!({
-            "t": "state",
-            "stacks": stacks.iter().enumerate().map(|(at, s)| json!({
-                "id": s, "label": format!("Stack {}", at + 1),
-            })).collect::<Vec<_>>(),
-            "stack": self.current,
-            "pages": pages.iter().map(|p| json!({
-                "id": p.id,
-                "name": p.name,
-                "open": documents.iter().find(|d| d.document == p.id).is_some_and(|d| d.open),
-                "have": self.sent.contains(&p.id)
-                    || cached.contains(&thumbs::cache_name(&p.id, self.revisions.get(&p.id).map(String::as_str).unwrap_or(""))),
-            })).collect::<Vec<_>>(),
-            "thumb": self.thumb,
-        });
-        if let Err(e) = ui::web_post(PANEL, &payload) {
-            log(LogLevel::Warning, &format!("telling the panel: {e}"));
-            return;
-        }
-        self.queue.clear();
-        for p in &pages {
-            if !self.sent.contains(&p.id) {
-                self.queue.push_back(p.id.clone());
-            }
-        }
-        if !self.queue.is_empty() {
-            self.wake();
-        }
-    }
-
-    /// The next thumbnail a tick from now, if none waits already.
-    fn wake(&mut self) {
-        if self.worker.is_none()
-            && let Ok(timer) = timers::after(TICK)
-        {
-            self.worker = Some(timer);
-        }
     }
 
     /// The next try at a page just saved, a moment from now.
     fn wake_retry(&mut self) {
         if self.retry_timer.is_none()
-            && let Ok(timer) = timers::after(AGAIN)
+            && let Ok(timer) = procraft_plugin::timers::after(AGAIN)
         {
             self.retry_timer = Some(timer);
-        }
-    }
-
-    /// The panel brought up: told shown only once the app took it.
-    fn show_panel(&mut self) {
-        match ui::WebPanel::new(PANEL, HTML, PANEL_WIDTH, FULL_HEIGHT).title("Comic Work").show() {
-            Ok(()) => {
-                self.shown = true;
-                self.sent.clear();
-                self.refresh();
-            }
-            Err(e) => {
-                self.shown = false;
-                log(LogLevel::Warning, &format!("showing the panel: {e}"));
-            }
-        }
-        self.retell();
-        self.keep_ui();
-    }
-
-    /// The panel shown, or taken down, as it is now the other way.
-    fn toggle(&mut self) {
-        if self.shown {
-            self.shown = false;
-            self.queue.clear();
-            self.sent.clear();
-            self.worker = None;
-            let _ = ui::close_panel();
-            self.retell();
-            self.keep_ui();
-            return;
-        }
-        self.show_panel();
-    }
-
-    /// The row in the Canvas tab told what a tap does now: Show, or Hide.
-    fn retell(&self) {
-        let label = if self.shown { "Hide page panel" } else { "Show page panel" };
-        if let Err(e) = ui::menu_item("page_panel", label, "page-panel", ui::Place::Canvas) {
-            log(LogLevel::Warning, &format!("saying the row's words: {e}"));
         }
     }
 
@@ -366,12 +217,11 @@ impl ComicWork {
     }
 
     /// The page `id` just made, now the gallery lists it: named one past the stack's highest
-    /// number (instead of Untitled) where the stack's pages all have numbers, left Untitled
-    /// where they don't. Whether it was there.
+    /// number (instead of Untitled) where the stack has numbered pages among it, left Untitled
+    /// where it hasn't. Whether it was there.
     fn new_page(&mut self, id: &str) -> bool {
         let Ok(documents) = gallery::list() else { return false };
         let Some(doc) = documents.iter().find(|d| d.document == id) else { return false };
-        self.revisions.insert(id.to_owned(), doc.revision.clone());
         let mut named = doc.name.clone();
         if let Some(stack) = doc.stack.as_deref() {
             let listed: Vec<AsListed<'_>> = documents
@@ -388,29 +238,34 @@ impl ComicWork {
                 .filter(|p| p.id != id)
                 .map(|p| p.name.as_str())
                 .collect();
-            if doc.name == UNTITLED && number::all_numbered(&others) && self.set_name_ok {
+            if doc.name == UNTITLED && number::any_numbered(&others) && self.set_name_ok {
                 let next = number::next_number(&others);
                 match app::method("app.canvas.set_name", &json!({ "name": next })) {
                     Ok(_) => named = next,
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }
             }
-            // the gallery lists it soon enough; the panel's own list is told now, so its
-            // numbering knows the page and its name before then
             self.order.attach(stack, id, &named);
             self.order.renamed(id, &named);
         }
         true
     }
 
-    /// The stack shown numbered: its pages named `001`, `002`, ... in the gallery's order, the
-    /// ones already named rightly left out. A page the app can't rename (gone, or being written)
-    /// is said, and the rest carry on.
-    fn number_pages(&mut self) {
-        let Ok(documents) = gallery::list() else { return };
+    /// The stack the gallery's overflow was opened on numbered: its pages named `001`, `002`, ...
+    /// in the gallery's order, the ones already named rightly left out. A page the app can't
+    /// rename (gone, or being written) is said, and the rest carry on.
+    fn number_pages(&mut self, stack: Option<&str>) -> Result<()> {
+        let Ok(documents) = gallery::list() else { return Ok(()) };
         let _ = self.sync();
-        let Some(stack) = self.current.clone() else { return };
-        let Some(pages) = self.order.stack(&stack) else { return };
+        let stack = match stack.map(str::to_owned) {
+            Some(stack) => Some(stack),
+            // no stack said (an older app): the open document's stack, if it is in one
+            None => documents.iter().find(|d| d.open).and_then(|d| d.stack.clone()),
+        };
+        let Some(stack) = stack else { return ui::notice("Open a stack and try again from inside it.") };
+        let Some(pages) = self.order.stack(&stack).map(|p| p.to_vec()) else {
+            return ui::notice("That stack has no pages to number.");
+        };
         let names: Vec<&str> = pages.iter().map(|p| p.name.as_str()).collect();
         let work: Vec<(String, usize, String)> = number::plan(&names)
             .into_iter()
@@ -424,9 +279,6 @@ impl ComicWork {
             match gallery::rename(&id, &name) {
                 Ok(()) => {
                     self.order.renamed(&id, &name);
-                    if let Some(doc) = documents.iter().find(|d| d.document == id) {
-                        self.revisions.insert(doc.document.clone(), doc.revision.clone());
-                    }
                 }
                 Err(e) if e.code == "not_found" || e.code == "busy" => missed += 1,
                 Err(e) => log(LogLevel::Warning, &format!("naming page {at} {}: {e}", name)),
@@ -438,73 +290,10 @@ impl ComicWork {
             } else {
                 "Some pages couldn't be named just now — the rest were. Try again for those."
             });
+        } else {
+            let _ = ui::notice("Pages numbered.");
         }
-        self.refresh();
-    }
-
-    /// One thumbnail sent: from the cache, or made now (the page's package written, unpacked, its
-    /// preview read). `busy` goes to the back of the queue, for the next tick.
-    fn send_one(&mut self) {
-        let Some(id) = self.queue.pop_front() else { return };
-        let Some(revision) = self.revisions.get(&id).cloned() else { return };
-        match thumbs::of(&id, &revision) {
-            Ok(png) => {
-                self.sent.insert(id.clone());
-                let data = base64::encode(&png);
-                let pieces: Vec<&[u8]> = data.as_bytes().chunks(CHUNK).collect();
-                let of = pieces.len();
-                for (at, piece) in pieces.into_iter().enumerate() {
-                    let piece = String::from_utf8_lossy(piece);
-                    if let Err(e) =
-                        ui::web_post(PANEL, &json!({ "t": "thumb", "id": id, "at": at, "of": of, "d": piece }))
-                    {
-                        log(LogLevel::Warning, &format!("sending a thumbnail: {e}"));
-                        break;
-                    }
-                }
-            }
-            Err(e) if e.code == "busy" => self.queue.push_back(id),
-            Err(e) => log(LogLevel::Warning, &format!("a thumbnail of {id}: {e}")),
-        }
-    }
-
-    /// What the page asked with `craft.post`.
-    fn posted(&mut self, data: &Value) {
-        match data.get("t").and_then(Value::as_str) {
-            Some("stack") => {
-                self.current = data.get("id").and_then(Value::as_str).map(str::to_owned);
-                self.keep_ui();
-                self.refresh();
-            }
-            Some("thumbsize") => {
-                let Some(v) = data.get("v").and_then(Value::as_f64) else { return };
-                self.thumb = (v as u32).clamp(LEAST_THUMB, u32::MAX);
-                self.keep_ui();
-            }
-            Some("hide") => {
-                if self.shown {
-                    self.shown = false;
-                    self.queue.clear();
-                    self.sent.clear();
-                    self.worker = None;
-                    let _ = ui::close_panel();
-                    self.retell();
-                    self.keep_ui();
-                }
-            }
-            Some("refresh") => self.refresh(),
-            Some("number") => self.number_pages(),
-            Some("want") => {
-                if let Some(id) = data.get("id").and_then(Value::as_str)
-                    && !self.sent.contains(id)
-                    && !self.queue.contains(&id.to_owned())
-                {
-                    self.queue.push_back(id.to_owned());
-                    self.wake();
-                }
-            }
-            _ => {}
-        }
+        Ok(())
     }
 }
 
@@ -530,16 +319,13 @@ impl Plugin for ComicWork {
         if let Some(seen) = self.kept::<Vec<String>>(KEPT_SEEN) {
             self.seen = seen.into_iter().collect();
         }
-        if let Some(look) = self.kept::<Value>(KEPT_UI) {
-            self.thumb = look.get("thumb").and_then(Value::as_u64).unwrap_or(START_THUMB as u64) as u32;
-            self.current = look.get("stack").and_then(Value::as_str).map(str::to_owned);
-            self.shown = look.get("shown").and_then(Value::as_bool).unwrap_or(false);
-        } else {
-            self.thumb = START_THUMB;
-        }
         self.probe_set_name();
-        commands::register("page-panel", "Page panel")?;
-        ui::menu_item("page_panel", "Show page panel", "page-panel", ui::Place::Canvas)?;
+        // the gallery's overflow row: said softly, as an app without the place would rather not
+        // hear of it
+        commands::register("renumber-pages", "Renumber pages")?;
+        if let Err(e) = ui::menu_item("renumber_pages", "Renumber pages", "renumber-pages", Place::Gallery) {
+            log(LogLevel::Warning, &format!("registering Renumber pages in the gallery: {e}"));
+        }
         ui::settings(&[
             ui::Setting::switch(NUMBER_NEW, "Number new pages", false),
         ])?;
@@ -550,10 +336,6 @@ impl Plugin for ComicWork {
         events::subscribe(&told)?;
         self.sync();
         self.keep_seen();
-        // the panel comes back as the Canvas row last left it: shown when it was shown
-        if self.shown {
-            self.show_panel();
-        }
         Ok(())
     }
 
@@ -561,10 +343,7 @@ impl Plugin for ComicWork {
         let result = match name {
             "white-out" => self.white_out(),
             "apply-preset" => self.apply_preset(&args),
-            "page-panel" => {
-                self.toggle();
-                Ok(())
-            }
+            "renumber-pages" => self.number_pages(args.get("stack").and_then(Value::as_str)),
             _ => return,
         };
         report(result);
@@ -583,14 +362,12 @@ impl Plugin for ComicWork {
                         self.retry = Some((id.to_owned(), 0));
                         self.wake_retry();
                     }
-                    self.refresh();
                 }
             }
             events::GALLERY_OPEN => {
                 if self.sync() {
                     self.keep_seen();
                 }
-                self.refresh();
             }
             _ => {}
         }
@@ -615,37 +392,10 @@ impl Plugin for ComicWork {
         }
     }
 
-    fn web(&mut self, panel: &str, data: Value) {
-        if panel == PANEL {
-            self.posted(&data);
-        }
-    }
-
-    fn panel_closed(&mut self, panel: &str) {
-        if panel == PANEL {
-            self.shown = false;
-            self.queue.clear();
-            self.sent.clear();
-            self.worker = None;
-            self.retell();
-            self.keep_ui();
-        }
-    }
-
     fn timer(&mut self, timer: u64) {
         if self.retry_timer == Some(timer) {
             self.retry_timer = None;
             self.look_again();
-            return;
-        }
-        if self.worker == Some(timer) {
-            self.worker = None;
-            if self.shown {
-                self.send_one();
-                if !self.queue.is_empty() {
-                    self.wake();
-                }
-            }
         }
     }
 }
