@@ -16,8 +16,10 @@
 //! - **Number new pages**: the first save of an artwork the
 //!   gallery doesn't have yet, put in a stack that has numbered pages among it, is named one past
 //!   the highest number there (`001`, `002`, ...) — instead of Untitled — while it is still open
-//!   (`app.canvas.set_name`), so the name is one undo-able step and its file follows. A page the
-//!   person named, and a loose page, keep their names. Nothing is ever renamed again.
+//!   (`app.canvas.set_name`), so the name is one undo-able step and its file follows; and it is
+//!   moved to its numerical place, just after the page numbered one less (through
+//!   `gallery.move`, the app's own drag's move), not left first where the gallery puts a new one.
+//!   A page the person named, and a loose page, keep their names. Nothing is ever renamed again.
 //!
 //! The gallery's order is the one order: numbering takes it whole at every read (`sync`), and
 //! nothing of the order is kept in the plugin's storage.
@@ -211,11 +213,13 @@ impl ComicWork {
 
     /// The page `id` just made, now the gallery lists it: named one past the stack's highest
     /// number (instead of Untitled) where the stack has numbered pages among it, left Untitled
-    /// where it hasn't. Whether it was there.
+    /// where it hasn't, and put in its numerical place — just after the page numbered one less,
+    /// not first where the gallery puts a new one. Whether it was there.
     fn new_page(&mut self, id: &str) -> bool {
         let Ok(documents) = gallery::list() else { return false };
         let Some(doc) = documents.iter().find(|d| d.document == id) else { return false };
         let mut named = doc.name.clone();
+        let mut place = None;
         if let Some(stack) = doc.stack.as_deref() {
             let listed: Vec<AsListed<'_>> = documents
                 .iter()
@@ -233,12 +237,29 @@ impl ComicWork {
                 .collect();
             if doc.name == UNTITLED && number::any_numbered(&others) && self.set_name_ok {
                 let next = number::next_number(&others);
+                let at = number::place_after(&others, next.parse().unwrap_or(1));
                 match app::method("canvas.set_name", &json!({ "name": next })) {
-                    Ok(_) => named = next,
+                    Ok(_) => {
+                        named = next;
+                        // the gallery puts a new artwork first (newest first): asked to move it
+                        // to its numerical place instead, the same move the app's own drag makes,
+                        // so what the gallery keeps of the order is kept the same way
+                        if let Err(e) = gallery::move_page(id, Some(stack), at as i64) {
+                            log(LogLevel::Warning, &format!("placing the new page: {e}"));
+                        }
+                        place = Some(at);
+                    }
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }
             }
-            self.order.attach(stack, id, &named);
+            match place {
+                Some(at) => {
+                    self.order.attach_at(stack, id, &named, at);
+                }
+                None => {
+                    self.order.attach(stack, id, &named);
+                }
+            }
             self.order.renamed(id, &named);
         }
         true

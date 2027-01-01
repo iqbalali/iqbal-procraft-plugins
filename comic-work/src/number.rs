@@ -34,6 +34,16 @@ pub fn any_numbered(names: &[&str]) -> bool {
     names.iter().any(|n| number_of(n).is_some())
 }
 
+/// The place in a stack's list of names (the new page not among them) that the page numbered `n`
+/// takes: just after the page numbered one less than it, or at the end where none has it. The
+/// place `gallery.move` is asked for, whose `at` counts in the list without the page moved.
+pub fn place_after(names: &[&str], n: u64) -> usize {
+    match n.checked_sub(1).and_then(|after| names.iter().rposition(|name| number_of(name) == Some(after))) {
+        Some(at) => at + 1,
+        None => names.len(),
+    }
+}
+
 /// A rename to make in a batch: the page at `at` (where it sits in the gallery's order) named
 /// `name`.
 pub struct Rename {
@@ -92,6 +102,16 @@ mod tests {
         assert!(any_numbered(&["Cover art", "002"]), "one numbered page is enough");
         assert!(!any_numbered(&[]));
         assert!(!any_numbered(&["Cover art", "Frontispiece"]));
+    }
+
+    #[test]
+    fn a_new_page_takes_its_place_after_the_page_numbered_one_less() {
+        // the stack's pages in the gallery's order, the new page not among them
+        assert_eq!(place_after(&["Cover art", "005", "006"], 7), 3, "after 006, at the end");
+        assert_eq!(place_after(&["005", "Cover art", "006"], 7), 3, "after 006 wherever it sits");
+        assert_eq!(place_after(&["005", "007"], 8), 2, "gaps in the numbers: after the one before");
+        assert_eq!(place_after(&["Cover art"], 1), 1, "no numbered page: the end");
+        assert_eq!(place_after(&[], 1), 0, "an empty stack: first");
     }
 
     #[test]

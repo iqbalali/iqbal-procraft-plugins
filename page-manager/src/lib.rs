@@ -270,12 +270,14 @@ impl PageManager {
     }
 
     /// The page `id` just made, now the gallery lists it: named one past the stack's highest
-    /// number (instead of Untitled), and put at the end of the panel's order. Whether it was there.
+    /// number (instead of Untitled), and put in its numerical place — just after the page
+    /// numbered one less, not first where the gallery puts a new one. Whether it was there.
     fn new_page(&mut self, id: &str) -> bool {
         let Ok(documents) = gallery::list() else { return false };
         let Some(doc) = documents.iter().find(|d| d.document == id) else { return false };
         self.revisions.insert(id.to_owned(), doc.revision.clone());
         let mut named = doc.name.clone();
+        let mut place = None;
         if let Some(stack) = doc.stack.as_deref() {
             let listed: Vec<AsListed<'_>> = documents
                 .iter()
@@ -286,15 +288,35 @@ impl PageManager {
             }
             if doc.name == UNTITLED && !self.order.numbered(stack, id) && self.set_name_ok {
                 let next = self.order.next_number(stack);
+                let at = next.parse::<u64>().ok().map(|n| self.order.place_after(stack, id, n));
                 match app::method("canvas.set_name", &json!({ "name": next })) {
-                    Ok(_) => named = next,
+                    Ok(_) => {
+                        named = next;
+                        // the gallery puts a new artwork first (newest first): asked to move it
+                        // to its numerical place instead, the same move the app's own drag makes,
+                        // so what the gallery keeps of the order is kept the same way
+                        if let Some(at) = at {
+                            if let Err(e) = gallery::move_page(id, Some(stack), at as i64) {
+                                log(LogLevel::Warning, &format!("placing the new page: {e}"));
+                            }
+                            place = Some(at);
+                        }
+                    }
                     Err(e) => log(LogLevel::Warning, &format!("naming the new page: {e}")),
                 }
             }
             // the gallery lists it soon enough; the panel's own list is told now, so its
-            // numbering knows the page and its name before then
-            self.order.attach(stack, id, &named);
-            self.order.renamed(id, &named);}
+            // numbering knows the page, its name and its place before then
+            match place {
+                Some(at) => {
+                    self.order.attach_at(stack, id, &named, at);
+                }
+                None => {
+                    self.order.attach(stack, id, &named);
+                }
+            }
+            self.order.renamed(id, &named);
+        }
         true
     }
 

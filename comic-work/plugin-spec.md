@@ -51,8 +51,10 @@ src/number.rs         // names as numbers, the next number, a batch's renames (u
 - **Number new pages**: the first save of an artwork the gallery
   doesn't have yet, put in a stack that has numbered pages among it, is named one past the highest
   number there through `app.canvas.set_name` while it is still open — one undo-able step, and its
-  file follows. A page the person named, and a loose page, keep their names; nothing is ever
-  renamed again. Always on: no setting.
+  file follows — and is moved to its numerical place, just after the page numbered one less,
+  through `gallery.move` (the app's own drag's move; the gallery puts a new artwork first,
+  newest first, so without this it sits above `001`). A page the person named, and a loose page,
+  keep their names; nothing is ever renamed again. Always on: no setting.
 
 ## Tests
 

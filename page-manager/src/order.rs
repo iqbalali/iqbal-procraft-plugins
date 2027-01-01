@@ -67,6 +67,34 @@ impl Order {
         true
     }
 
+    /// The page `id` put at `at` in `stack`'s list (where `gallery.move` was asked to leave it:
+    /// its numerical place), named `name`: whether it joined.
+    pub fn attach_at(&mut self, stack: &str, id: &str, name: &str, at: usize) -> bool {
+        let pages = self.stacks.entry(stack.to_owned()).or_default();
+        if pages.iter().any(|p| p.id == id) {
+            return false;
+        }
+        let at = at.min(pages.len());
+        pages.insert(at, Page { id: id.to_owned(), name: name.to_owned() });
+        true
+    }
+
+    /// The place in `stack`'s list, without the page `id` itself, just after the page numbered
+    /// one less than `next` — where `gallery.move` is to put a page numbered `next` (`at` counts
+    /// in the list without the page moved, as the app's own drag counts it). The end where none
+    /// is.
+    pub fn place_after(&self, stack: &str, id: &str, next: u64) -> usize {
+        let pages = self.stacks.get(stack).map(Vec::as_slice).unwrap_or(&[]);
+        let others: Vec<&Page> = pages.iter().filter(|p| p.id != id).collect();
+        match next
+            .checked_sub(1)
+            .and_then(|after| others.iter().rposition(|p| number_of(&p.name) == Some(after)))
+        {
+            Some(at) => at + 1,
+            None => others.len(),
+        }
+    }
+
     /// The page `id` called `name` now, wherever it is: whether it changed.
     pub fn renamed(&mut self, id: &str, name: &str) -> bool {
         let mut changed = false;
@@ -158,5 +186,20 @@ mod tests {
         order.attach("s", "b", "Page two");
         assert!(!order.numbered("s", "b"));
         assert!(!order.numbered("none", "a"));
+    }
+
+    #[test]
+    fn a_new_page_takes_its_place_after_the_page_numbered_one_less() {
+        let mut order = Order::default();
+        // a stack in the gallery's order, as it is once the new page is listed first
+        order.attach("s", "n", "Untitled Artwork");
+        order.attach("s", "a", "Cover art");
+        order.attach("s", "b", "005");
+        order.attach("s", "c", "006");
+        // where the page numbered 007 goes, not counting the new page itself
+        assert_eq!(order.place_after("s", "n", 7), 3, "after 006, at the end");
+        assert_eq!(order.place_after("s", "c", 7), 3, "the page itself left out of the count");
+        assert_eq!(order.place_after("s", "n", 1), 3, "no page numbered 0: the end");
+        assert_eq!(order.place_after("none", "n", 1), 0, "no such stack: the first");
     }
 }

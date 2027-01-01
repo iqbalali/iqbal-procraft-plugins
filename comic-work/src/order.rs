@@ -57,6 +57,18 @@ impl Order {
         true
     }
 
+    /// The page `id` put at `at` in `stack`'s list (where `gallery.move` was asked to leave it:
+    /// its numerical place), named `name`: whether it joined.
+    pub fn attach_at(&mut self, stack: &str, id: &str, name: &str, at: usize) -> bool {
+        let pages = self.stacks.entry(stack.to_owned()).or_default();
+        if pages.iter().any(|p| p.id == id) {
+            return false;
+        }
+        let at = at.min(pages.len());
+        pages.insert(at, Page { id: id.to_owned(), name: name.to_owned() });
+        true
+    }
+
     /// The page `id` called `name` now, wherever it is: whether it changed.
     pub fn renamed(&mut self, id: &str, name: &str) -> bool {
         let mut changed = false;
@@ -108,5 +120,21 @@ mod tests {
         assert!(order.sync(&loose));
         assert!(order.stack("s").is_none());
         assert!(order.stack("t").is_none());
+    }
+
+    #[test]
+    fn a_page_attached_at_a_place_sits_there_and_only_once() {
+        let mut order = Order::default();
+        order.attach("s", "a", "005");
+        order.attach("s", "b", "006");
+        // the new page takes its numerical place, after 006
+        assert!(order.attach_at("s", "c", "007", 2));
+        assert_eq!(order.stack("s").unwrap().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["a", "b", "c"]);
+        // a place past the end is the end
+        assert!(order.attach_at("s", "d", "Loose", 99));
+        assert_eq!(order.stack("s").unwrap().len(), 4);
+        // the same page again: nothing
+        assert!(!order.attach_at("s", "c", "007", 0));
+        assert_eq!(order.stack("s").unwrap().iter().position(|p| p.id == "c"), Some(2));
     }
 }
