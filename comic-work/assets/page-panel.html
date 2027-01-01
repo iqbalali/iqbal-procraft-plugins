@@ -1,0 +1,171 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comic Work</title>
+<style>
+  :root { --tw: 96px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font: 13px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #333; background: #fafafa;
+    display: flex; flex-direction: column; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+  }
+  header {
+    display: flex; gap: 8px; align-items: center;
+    padding: 8px 10px; border-bottom: 1px solid #e3e3e3; flex: none;
+  }
+  header select { flex: 1; min-width: 0; font: inherit; padding: 4px 6px; }
+  header button {
+    font: inherit; border: 1px solid #ccc; border-radius: 6px;
+    background: #fff; cursor: pointer; padding: 3px 9px;
+  }
+  header .count { color: #888; white-space: nowrap; }
+  main { flex: 1; overflow-y: auto; padding: 10px; }
+  #grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tw), 1fr));
+  }
+  .cell { position: relative; }
+  .cell .box {
+    width: 100%; aspect-ratio: 4 / 5; background: #e8e8e8;
+    border: 2px solid transparent; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cell.now .box { box-shadow: 0 0 0 2px #4a90d9 inset; }
+  .cell .label {
+    margin-top: 3px; text-align: center; font-size: 11px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .empty { color: #888; text-align: center; padding: 40px 12px; }
+  footer {
+    display: flex; gap: 6px; align-items: center;
+    padding: 8px 10px; border-top: 1px solid #e3e3e3; flex: none;
+  }
+  footer button {
+    font: inherit; padding: 5px 10px; border: 1px solid #ccc; border-radius: 6px;
+    background: #fff; cursor: pointer; white-space: nowrap;
+  }
+  footer button:disabled { opacity: 0.4; cursor: default; }
+  footer input[type=range] { flex: 1; min-width: 40px; }
+  #msg {
+    position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%);
+    max-width: 88%; background: #333; color: #fff; font-size: 12px;
+    padding: 8px 12px; border-radius: 8px; z-index: 6; text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <select id="stacks"></select>
+  <span class="count" id="count"></span>
+  <button id="refresh" title="Read the gallery again">&#8635;</button>
+</header>
+<main><div id="grid"></div><div class="empty" id="empty" hidden>No stacks yet — make one in the gallery, or save an artwork into one.</div></main>
+<footer>
+  <button id="number" title="Name the pages of this stack 001, 002, ... in the gallery's order">Number pages</button>
+  <input id="tsize" type="range" min="48" step="8" value="96" title="Thumbnail size">
+</footer>
+<div id="msg" hidden></div>
+<script>
+"use strict";
+let S = null;                 // the last state the plugin posted
+const thumbs = {};            // id -> data URL, once whole
+const partial = {};           // id -> { of, parts: [] } while a thumbnail is arriving
+
+const post = (d) => craft.post(d);
+const $ = (id) => document.getElementById(id);
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.t === "state") { S = d; render(); }
+  else if (d.t === "thumb") arrive(d);
+  else if (d.t === "msg" && d.text) say(d.text);
+});
+
+function arrive(d) {
+  let p = partial[d.id];
+  if (!p || p.of !== d.of) p = partial[d.id] = { of: d.of, parts: [] };
+  p.parts[d.at] = d.d;
+  if (p.parts.filter(Boolean).length !== d.of) return;
+  delete partial[d.id];
+  thumbs[d.id] = "data:image/png;base64," + p.parts.join("");
+  const box = document.querySelector(`.cell[data-id="${CSS.escape(d.id)}"] .box`);
+  if (box) { box.innerHTML = ""; const img = new Image(); img.src = thumbs[d.id]; box.appendChild(img); }
+}
+
+// the slider's most: as wide as the row it sits in (the grid's width, its padding aside) — at it,
+// one thumbnail fills the whole width and the rest reflow under it
+function setMost() {
+  const most = Math.max(48, Math.floor((main.clientWidth - 16) / 8) * 8);
+  $("tsize").max = String(most);
+  if (S && +$("tsize").value > most) { $("tsize").value = String(most); $("tsize").dispatchEvent(new Event("input")); }
+}
+
+function render() {
+  if (!S) return;
+  document.documentElement.style.setProperty("--tw", S.thumb + "px");
+  $("tsize").value = S.thumb;
+  const pick = $("stacks");
+  pick.innerHTML = "";
+  for (const s of S.stacks) {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.label;
+    if (S.stack === s.id) o.selected = true;
+    pick.appendChild(o);
+  }
+  pick.style.display = S.stacks.length ? "" : "none";
+  const pages = S.pages || [];
+  $("count").textContent = pages.length ? pages.length + (pages.length === 1 ? " page" : " pages") : "";
+  $("empty").hidden = !!pages.length || !!S.stacks.length;
+  $("number").disabled = !pages.length;
+  const grid = $("grid");
+  grid.innerHTML = "";
+  pages.forEach((p) => {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (p.open ? " now" : "");
+    cell.dataset.id = p.id;
+    const box = document.createElement("div");
+    box.className = "box";
+    if (thumbs[p.id]) { const img = new Image(); img.src = thumbs[p.id]; box.appendChild(img); }
+    else {
+      box.textContent = "…";
+      if (!p.have) post({ t: "want", id: p.id });
+    }
+    const label = document.createElement("div");
+    label.className = "label";
+    label.textContent = p.name;
+    label.title = p.name;
+    cell.appendChild(box);
+    cell.appendChild(label);
+    grid.appendChild(cell);
+  });
+  setMost();
+}
+
+let said = null;
+function say(text) {
+  const m = $("msg");
+  m.textContent = text;
+  m.hidden = false;
+  clearTimeout(said);
+  said = setTimeout(() => { m.hidden = true; }, 5000);
+}
+
+const main = document.querySelector("main");
+window.addEventListener("resize", setMost);
+$("stacks").addEventListener("change", (e) => post({ t: "stack", id: e.target.value }));
+$("refresh").addEventListener("click", () => post({ t: "refresh" }));
+$("number").addEventListener("click", () => post({ t: "number" }));
+$("tsize").addEventListener("input", (e) => document.documentElement.style.setProperty("--tw", e.target.value + "px"));
+$("tsize").addEventListener("change", (e) => post({ t: "thumbsize", v: +e.target.value }));
+
+render();
+</script>
+</body>
+</html>
